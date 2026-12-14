@@ -52,11 +52,15 @@ button:hover,select:hover{background:#eaf4f9}
 .all-toggle input{width:17px;height:17px;margin:0;accent-color:#17263b}
 .all-toggle:has(input:checked){background:#17263b;color:#fff;border-color:#17263b}
 .all-toggle:has(input:checked) input{accent-color:#fff}
-.year-options{display:flex;flex-wrap:wrap;gap:7px}
-.year-option{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #d7e5ec;border-radius:7px;background:#f9fcfd;cursor:pointer;font-size:.9rem}
-.year-option:has(input:checked){background:#eef7f9;border-color:#a8cbd7}
+.year-dropdown{position:relative}
+.year-dropdown summary{list-style:none;display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #b9d3df;border-radius:7px;background:#f8fbfd;color:#185477;font-weight:600;cursor:pointer}
+.year-dropdown summary::-webkit-details-marker{display:none}
+.year-dropdown summary:after{content:"▾";font-size:.8rem}
+.year-dropdown[open] summary{background:#eaf4f9}
+.year-options{position:absolute;z-index:5;top:calc(100% + 6px);left:0;display:grid;gap:4px;min-width:150px;max-height:240px;overflow:auto;padding:7px;border:1px solid #d7e5ec;border-radius:8px;background:#fff;box-shadow:0 6px 18px #16577e20}
+.year-option{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;cursor:pointer;font-size:.9rem}
+.year-option:has(input:checked){background:#eef7f9}
 .year-option input{width:15px;height:15px;margin:0;accent-color:#2b7a98}
-.year-style{width:20px;border-top:3px solid #2e526a}
 .control-label{font-weight:600}
 .viz-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:stretch}
 .total-card{align-self:start;padding:18px 14px;border:1px solid #d6e4ec;border-left:4px solid #62a74d;border-radius:9px;background:#f8fbfd}
@@ -64,7 +68,7 @@ button:hover,select:hover{background:#eaf4f9}
 .total-value{display:block;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;color:#185477;overflow-wrap:anywhere}
 .total-detail{display:block;margin-top:10px;font-size:.85rem;line-height:1.45;color:#536f81}
 @media(max-width:700px){.viz-layout{grid-template-columns:1fr}.total-card{padding:12px 14px}.total-card h2{margin-bottom:6px}.total-value{font-size:1.8rem}}
-</style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><span class="control-label">Années</span><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label></div><div class="months" id="months"></div><div class="viz-layout"><aside class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
+</style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label></div><div class="months" id="months"></div><div class="viz-layout"><aside class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
 // ==================== SAISIE QUOTIDIENNE GITHUB ====================
 // Chaque mois contient 31 nombres, dans l'ordre des jours 1 à 31.
 // null = donnée absente ; 0 = zéro ordonnance.
@@ -91,7 +95,7 @@ if(!years.length)years.push(new Date().getFullYear());let selectedYears=new Set(
 const YEAR_DASHES=[[],[8,5],[2,4],[10,4,2,4],[1,4]];
 function days(m,y){return new Date(y,m,0).getDate()}
 function value(m,d,y){if(d>days(m,y))return null;const v=DONNEES[`${y}-${String(m).padStart(2,'0')}`]?.[d-1];return Number.isSafeInteger(v)&&v>=0?v:null}
-function renderYears(){const host=$('years');host.replaceChildren();[...years].sort((a,b)=>a-b).forEach((y,i)=>{const label=document.createElement('label'),cb=document.createElement('input'),style=document.createElement('span');label.className='year-option';cb.type='checkbox';cb.checked=selectedYears.has(y);style.className='year-style';style.style.borderTopStyle=YEAR_DASHES[i%YEAR_DASHES.length].length?'dashed':'solid';cb.addEventListener('change',()=>{cb.checked?selectedYears.add(y):selectedYears.delete(y);paint()});label.append(cb,style,document.createTextNode(String(y)));host.append(label)})}
+function renderYears(){$('years-summary').textContent=`Années (${selectedYears.size})`;const host=$('years');host.replaceChildren();[...years].sort((a,b)=>a-b).forEach(y=>{const label=document.createElement('label'),cb=document.createElement('input');label.className='year-option';cb.type='checkbox';cb.checked=selectedYears.has(y);cb.addEventListener('change',()=>{cb.checked?selectedYears.add(y):selectedYears.delete(y);$('years-summary').textContent=`Années (${selectedYears.size})`;paint()});label.append(cb,document.createTextNode(String(y)));host.append(label)})}
 function months(){$('all').checked=visible.size===12;const host=$('months');host.replaceChildren();for(let m=1;m<=12;m++){const label=document.createElement('label'),cb=document.createElement('input'),sw=document.createElement('span');label.className='month';cb.type='checkbox';cb.checked=visible.has(m);cb.addEventListener('change',()=>{cb.checked?visible.add(m):visible.delete(m);$('all').checked=visible.size===12;paint()});sw.className='swatch';sw.style.background=C[m-1];label.append(cb,sw,document.createTextNode(N[m-1]));host.append(label)}}
 function refresh(resetMonths=false){if(resetMonths){visible=new Set();for(let m=1;m<=12;m++)if([...selectedYears].some(y=>Array.isArray(DONNEES[`${y}-${String(m).padStart(2,'0')}`])&&DONNEES[`${y}-${String(m).padStart(2,'0')}`].some(v=>Number.isSafeInteger(v)&&v>=0)))visible.add(m)}renderYears();months();paint()}
 function paint(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}
