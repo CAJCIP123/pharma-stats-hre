@@ -43,6 +43,11 @@ button:hover,select:hover{background:#eaf4f9}
 .average{border-top-color:#e0ebf0;color:#2e526a}
 .tip{background:#194f72;border-color:#78afc7}
 @media(max-width:600px){h1{padding:19px 15px 17px}main>p{padding:12px 15px}}
+.months{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:12px 0}
+.month{gap:6px;padding:7px 8px;font-size:.88rem}
+.month input{width:15px;height:15px;margin:0}
+.swatch{width:11px;height:11px}
+@media(max-width:600px){.months{gap:6px;margin:10px 0}.month{padding:6px 5px;font-size:.82rem}}
 </style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><label for="year">Année</label><select id="year"></select><button id="all">Tout afficher</button></div><div class="months" id="months"></div><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
 // ==================== SAISIE QUOTIDIENNE GITHUB ====================
 // Chaque mois contient 31 nombres, dans l'ordre des jours 1 à 31.
@@ -74,19 +79,19 @@ function months(){const host=$('months');host.replaceChildren();for(let m=1;m<=1
 function refresh(){visible=new Set();for(let m=1;m<=12;m++)if(DONNEES[`${year}-${String(m).padStart(2,'0')}`]?.some(v=>Number.isSafeInteger(v)&&v>=0))visible.add(m);months();paint()}
 function paint(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}
 function draw(){
-  const canvas=$('graph'),rect=canvas.parentElement.getBoundingClientRect(),w=Math.max(280,rect.width),h=Math.max(220,rect.height),scale=Math.min(devicePixelRatio||1,2);
+  const canvas=$('graph'),rect=canvas.getBoundingClientRect(),w=Math.max(280,rect.width),h=Math.max(220,rect.height),scale=Math.min(devicePixelRatio||1,3);
   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
   const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
-  const L=58,R=18,T=18,B=50,pw=w-L-R,ph=h-T-B,x=d=>L+(d-1)/30*pw;
+  const L=66,R=18,T=20,B=58,pw=w-L-R,ph=h-T-B,x=d=>L+(d-1)/30*pw;
   const series=[...visible].sort((a,b)=>a-b).map(m=>({m,points:Array.from({length:31},(_,i)=>value(m,i+1))}));
   const vals=series.flatMap(s=>s.points.filter(v=>v!==null));
   const scaleVals=vals.length?vals:Array.from({length:12},(_,i)=>Array.from({length:31},(_,d)=>value(i+1,d+1))).flat().filter(v=>v!==null);
   const max=Math.max(100,...scaleVals),top=Math.ceil(max/100)*100,y=v=>T+ph-v/top*ph;
-  ctx.font=w<520?'9px system-ui':'11px system-ui';ctx.textBaseline='middle';ctx.strokeStyle='#c5cfdd';ctx.fillStyle=getComputedStyle(document.documentElement).color;
+  ctx.font=`600 ${w<520?11:13}px system-ui`;ctx.textBaseline='middle';ctx.strokeStyle='#d5e0e8';ctx.fillStyle='#243b53';
   for(let v=0;v<=top;v+=100){const py=y(v);ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(w-R,py);ctx.stroke();ctx.textAlign='right';ctx.fillText(format(v),L-7,py)}
-  ctx.textAlign='center';for(let d=1;d<=31;d++)ctx.fillText(d,x(d),h-35);
-  ctx.font=w<520?'9px system-ui':'11px system-ui';ctx.fillText('Jour du mois',L+pw/2,h-12);
-  ctx.save();ctx.translate(12,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('Nombre d’ordonnances vérifiées',0,0);ctx.restore();
+  ctx.textAlign='center';for(let d=1;d<=31;d++)ctx.fillText(d,x(d),h-41);
+  ctx.font=`700 ${w<520?13:15}px system-ui`;ctx.fillText('Jour du mois',L+pw/2,h-14);
+  ctx.save();ctx.translate(14,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('Nombre d’ordonnances vérifiées',0,0);ctx.restore();
   function line(points,color,dashed){ctx.strokeStyle=color;ctx.lineWidth=dashed?3:2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dashed?[8,6]:[]);let segment=[];function flush(){if(!segment.length)return;ctx.beginPath();ctx.moveTo(segment[0].x,segment[0].y);for(let i=0;i<segment.length-1;i++){const a=segment[Math.max(0,i-1)],b=segment[i],c=segment[i+1],d=segment[Math.min(segment.length-1,i+2)];ctx.bezierCurveTo(b.x+(c.x-a.x)/6,Math.max(T,Math.min(T+ph,b.y+(c.y-a.y)/6)),c.x-(d.x-b.x)/6,Math.max(T,Math.min(T+ph,c.y-(d.y-b.y)/6)),c.x,c.y)}ctx.stroke();segment=[]}points.forEach((v,i)=>{if(v===null)flush();else segment.push({x:x(i+1),y:y(v)})});flush();ctx.setLineDash([])}
   series.forEach(s=>{line(s.points,C[s.m-1],false);ctx.fillStyle=C[s.m-1];s.points.forEach((v,i)=>{if(v===null)return;ctx.beginPath();ctx.arc(x(i+1),y(v),2.5,0,Math.PI*2);ctx.fill()})});
   const showAvg=$('average').checked;const globalAvg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;if(showAvg&&globalAvg!==null){ctx.beginPath();ctx.strokeStyle='#111827';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.moveTo(x(1),y(globalAvg));ctx.lineTo(x(31),y(globalAvg));ctx.stroke();ctx.setLineDash([]);}
