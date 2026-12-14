@@ -35,6 +35,60 @@ series.forEach(s=>{ctx.strokeStyle=C[s.m-1];ctx.fillStyle=C[s.m-1];ctx.lineWidth
 const segments=[];let segment=[];s.points.forEach((v,i)=>{if(v===null){if(segment.length)segments.push(segment);segment=[]}else segment.push({x:x(i+1),y:y(v)})});if(segment.length)segments.push(segment);
 segments.forEach(points=>{ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=0;i<points.length-1;i++){const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];const cp1x=b.x+(c.x-a.x)/6,cp2x=c.x-(d.x-b.x)/6;const cp1y=Math.max(top,Math.min(top+ph,b.y+(c.y-a.y)/6)),cp2y=Math.max(top,Math.min(top+ph,c.y-(d.y-b.y)/6));ctx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,c.x,c.y)}ctx.stroke()});
 s.points.forEach((v,i)=>{if(v===null)return;ctx.beginPath();ctx.arc(x(i+1),y(v),2.5,0,Math.PI*2);ctx.fill()})});
+// ===== COURBE DE MOYENNE QUOTIDIENNE =====
+
+if ($('showAverage').checked) {
+
+  const moyennes = [];
+
+  for (let jour = 1; jour <= 31; jour++) {
+
+    const valeurs = series
+      .map(s => s.points[jour - 1])
+      .filter(v => v !== null && v !== undefined);
+
+    const moyenne = valeurs.length
+      ? valeurs.reduce((a, b) => a + b, 0) / valeurs.length
+      : null;
+
+    moyennes.push(moyenne);
+  }
+
+  ctx.beginPath();
+
+  ctx.strokeStyle = '#111827';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 6]);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  let started = false;
+
+  moyennes.forEach((moyenne, i) => {
+
+    if (moyenne === null) {
+      started = false;
+      return;
+    }
+
+    const px = x(i + 1);
+    const py = y(moyenne);
+
+    if (!started) {
+      ctx.moveTo(px, py);
+      started = true;
+    } else {
+      ctx.lineTo(px, py);
+    }
+
+  });
+
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+}
+
+// ===== FIN COURBE DE MOYENNE =====
 
 if(hoverDay!==null){const px=x(hoverDay);ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,top+ph);ctx.stroke();ctx.setLineDash([]);const tip=$('pointTip');tip.replaceChildren();const heading=document.createElement('strong');heading.textContent=`Jour ${hoverDay} · ${filterYear}`;tip.append(heading);let hasData=false;for(const item of series){const v=item.points[hoverDay-1];const line=document.createElement('div');line.style.display='flex';line.style.alignItems='center';line.style.gap='7px';line.style.marginTop='5px';const dot=document.createElement('span');dot.style.cssText=`display:inline-block;width:9px;height:9px;border-radius:50%;background:${C[item.m-1]};flex-shrink:0`;const text=document.createElement('span');text.textContent=`${N[item.m-1]} : ${v===null?'—':fmt(v)}`;line.append(dot,text);tip.append(line);if(v!==null){hasData=true;ctx.fillStyle=C[item.m-1];ctx.beginPath();ctx.arc(px,y(v),5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}}if(!series.length){const line=document.createElement('div');line.textContent='Aucun mois affiché';tip.append(line)}tip.style.display='block';tip.style.left=Math.max(4,Math.min(w-tip.offsetWidth-4,px+12))+'px';tip.style.top='8px'}else $('pointTip').style.display='none';
 $('stats').textContent=nums.length?`Moyenne des mois affichés : ${fmt(nums.reduce((a,b)=>a+b,0)/nums.length)} ordonnances (${nums.length} journées renseignées).`:'Aucune donnée pour les mois affichés.';
@@ -44,5 +98,17 @@ $('filterYear').value=String(filterYear);function refreshMonths(){visible=new Se
 $('filterYear').addEventListener('change',e=>{filterYear=Number(e.target.value);refreshMonths()});$('allOn').addEventListener('click',()=>{visible=new Set(Array.from({length:12},(_,i)=>i+1));renderMonths();requestPaint()});$('allOff').addEventListener('click',()=>{visible.clear();renderMonths();requestPaint()});
 $('chart').addEventListener('pointermove',e=>{const canvas=e.currentTarget,r=canvas.getBoundingClientRect(),p=canvas._plot;if(!p)return;const mx=e.clientX-r.left;const day=mx>=p.left-8&&mx<=p.left+p.pw+8?Math.max(1,Math.min(31,Math.round(1+(mx-p.left)/p.pw*30))):null;if(day!==hoverDay){hoverDay=day;requestPaint()}});$('chart').addEventListener('pointerleave',()=>{hoverDay=null;requestPaint()});
 new ResizeObserver(requestPaint).observe($('chart').parentElement);
-refreshMonths();})();
+$('showAverage').addEventListener('change', () => {
+  requestPaint();
+});
+      refreshMonths();})();
 </script></body></html>
+<label style="display:flex;align-items:center;gap:10px;margin-top:15px;">
+  <input type="checkbox" id="showAverage" checked
+         style="width:18px;height:18px;accent-color:#111827;">
+
+  <span style="display:inline-block;width:35px;
+               border-top:3px dashed #111827;"></span>
+
+  <strong>Moyenne quotidienne</strong>
+</label>
