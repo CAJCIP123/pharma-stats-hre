@@ -48,7 +48,11 @@ button:hover,select:hover{background:#eaf4f9}
 .month input{width:15px;height:15px;margin:0}
 .swatch{width:11px;height:11px}
 @media(max-width:600px){.months{gap:6px;margin:10px 0}.month{padding:6px 5px;font-size:.82rem}}
-</style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><label for="year">Année</label><select id="year"></select><button id="all">Tout afficher</button></div><div class="months" id="months"></div><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
+.all-toggle{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #b9d3df;border-radius:7px;background:#f8fbfd;color:#185477;font-weight:600;cursor:pointer}
+.all-toggle input{width:17px;height:17px;margin:0;accent-color:#17263b}
+.all-toggle:has(input:checked){background:#17263b;color:#fff;border-color:#17263b}
+.all-toggle:has(input:checked) input{accent-color:#fff}
+</style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><label for="year">Année</label><select id="year"></select><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label></div><div class="months" id="months"></div><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
 // ==================== SAISIE QUOTIDIENNE GITHUB ====================
 // Chaque mois contient 31 nombres, dans l'ordre des jours 1 à 31.
 // null = donnée absente ; 0 = zéro ordonnance.
@@ -75,7 +79,7 @@ if(!years.length)years.push(new Date().getFullYear());let year=years[0],visible=
 for(const y of years)$('year').add(new Option(String(y),String(y)));
 function days(m){return new Date(year,m,0).getDate()}
 function value(m,d){if(d>days(m))return null;const v=DONNEES[`${year}-${String(m).padStart(2,'0')}`]?.[d-1];return Number.isSafeInteger(v)&&v>=0?v:null}
-function months(){const host=$('months');host.replaceChildren();for(let m=1;m<=12;m++){const label=document.createElement('label'),cb=document.createElement('input'),sw=document.createElement('span');label.className='month';cb.type='checkbox';cb.checked=visible.has(m);cb.addEventListener('change',()=>{cb.checked?visible.add(m):visible.delete(m);paint()});sw.className='swatch';sw.style.background=C[m-1];label.append(cb,sw,document.createTextNode(N[m-1]));host.append(label)}}
+function months(){$('all').checked=visible.size===12;const host=$('months');host.replaceChildren();for(let m=1;m<=12;m++){const label=document.createElement('label'),cb=document.createElement('input'),sw=document.createElement('span');label.className='month';cb.type='checkbox';cb.checked=visible.has(m);cb.addEventListener('change',()=>{cb.checked?visible.add(m):visible.delete(m);$('all').checked=visible.size===12;paint()});sw.className='swatch';sw.style.background=C[m-1];label.append(cb,sw,document.createTextNode(N[m-1]));host.append(label)}}
 function refresh(){visible=new Set();for(let m=1;m<=12;m++)if(DONNEES[`${year}-${String(m).padStart(2,'0')}`]?.some(v=>Number.isSafeInteger(v)&&v>=0))visible.add(m);months();paint()}
 function paint(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}
 function draw(){
@@ -99,5 +103,5 @@ function draw(){
   $('stats').textContent=vals.length?`Moyenne globale des journées affichées : ${format(vals.reduce((a,b)=>a+b,0)/vals.length)} (${vals.length} valeurs).`:'Aucune donnée pour les mois affichés.';canvas._plot={L,pw};
 }
 $('graph').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect(),p=e.currentTarget._plot;if(!p)return;const mx=e.clientX-r.left;const day=mx>=p.L-8&&mx<=p.L+p.pw+8?Math.max(1,Math.min(31,Math.round(1+(mx-p.L)/p.pw*30))):null;if(day!==hover){hover=day;paint()}});$('graph').addEventListener('pointerleave',()=>{hover=null;paint()});
-$('year').addEventListener('change',e=>{year=Number(e.target.value);refresh()});$('all').addEventListener('click',()=>{visible=new Set(Array.from({length:12},(_,i)=>i+1));months();paint()});$('average').addEventListener('change',paint);new ResizeObserver(paint).observe($('graph').parentElement);refresh();
+$('year').addEventListener('change',e=>{year=Number(e.target.value);refresh()});$('all').addEventListener('change',e=>{visible=e.target.checked?new Set(Array.from({length:12},(_,i)=>i+1)):new Set();months();paint()});$('average').addEventListener('change',paint);new ResizeObserver(paint).observe($('graph').parentElement);refresh();
 </script></body></html>
