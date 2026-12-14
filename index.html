@@ -1,194 +1,48 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nombre d’ordonnances vérifiées</title>
-<!-- ======== VOS DONNÉES : modifiez seulement les chiffres du bloc ci-dessous ======== -->
-<script id="csv-data" type="text/plain">
-decembre,2026,novembre,2026,octobre,2026,septembre,2026,moyenne
-12/1/2026,614,11/1/2026,,,,,,
-12/2/2026,691,11/2/2026,,,,,,
-12/3/2026,586,11/3/2026,,,,,,
-12/4/2026,519,11/4/2026,,,,,,
-12/5/2026,341,11/5/2026,,,,,,
-12/6/2026,374,11/6/2026,,,,,,
-12/7/2026,259,11/7/2026,526,,,,,
-12/8/2026,612,11/8/2026,405,,,,,
-12/9/2026,653,11/9/2026,455,,,,,
-12/10/2026,572,11/10/2026,572,,,,,
-12/11/2026,590,11/11/2026,446,,,,,
-12/12/2026,540,11/12/2026,378,,,,,
-12/13/2026,283,11/13/2026,587,,,,,
-12/14/2026,,11/14/2026,501,,,,,
-12/15/2026,,11/15/2026,417,,,,,
-12/16/2026,,11/16/2026,515,,,,,
-12/17/2026,,11/17/2026,763,,,,,
-12/18/2026,,11/18/2026,591,,,,,
-12/19/2026,,11/19/2026,642,,,,,
-12/20/2026,,11/20/2026,575,,,,,
-12/21/2026,,11/21/2026,567,,,,,
-12/22/2026,,11/22/2026,353,,,,,
-12/23/2026,,11/23/2026,527,,,,,
-12/24/2026,,11/24/2026,678,,,,,
-12/25/2026,,11/25/2026,608,,,,,
-12/26/2026,,11/26/2026,589,,,,,
-12/27/2026,,11/27/2026,522,,,,,
-12/28/2026,,11/28/2026,661,,,,,
-12/29/2026,,11/29/2026,523,,,,,
-12/30/2026,,11/30/2026,530,,,,,
-12/31/2026,,,,,,,,
-</script>
-<!-- ======== FIN DE VOS DONNÉES ======== -->
-<style>
-  :root { --ink:#222; --muted:#6b6b6b; }
-  * { box-sizing: border-box; }
-  body { margin:0; padding:24px 20px 40px; background:#fff; color:var(--ink);
-         font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  main { max-width:1200px; margin:0 auto; }
-  h1 { font-size:1.5rem; font-weight:600; margin:0 0 4px; }
-  .hint { margin:0 0 16px; color:var(--muted); font-size:.95rem; }
-  .legend { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 14px; }
-  .chip { font:inherit; font-size:.95rem; font-weight:600; cursor:pointer; padding:8px 18px; border-radius:6px;
-          border:2px solid var(--c); background:var(--c); color:var(--t); }
-  .chip[aria-pressed="false"] { background:#fff; color:var(--muted); text-decoration:line-through; }
-  .chip:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
-  .box { position:relative; height:min(70vh, 560px); min-height:380px; }
-  #stats { margin:14px 0 0; color:var(--muted); font-size:.95rem; line-height:1.6; }
-  #msg { color:#b00020; margin:12px 0 0; }
-</style>
-</head>
-<body>
-<main>
-  <h1>Nombre d’ordonnances vérifiées</h1>
-  <p class="hint">Cliquez sur un mois ou sur la moyenne pour l’afficher ou la masquer. Survolez le graphique pour voir les chiffres de chaque jour.</p>
-  <div id="legend" class="legend" role="group" aria-label="Afficher ou masquer les courbes"></div>
-  <div class="box"><canvas id="chart" role="img" aria-label="Graphique linéaire du nombre d’ordonnances vérifiées par jour, une courbe par mois"></canvas></div>
-  <p id="stats"></p>
-  <p id="msg" role="alert"></p>
-</main>
+<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ordonnances vérifiées</title><style>
+:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#17263b;background:#f5f7fb}*{box-sizing:border-box}body{margin:0;padding:22px}main{max-width:1200px;margin:auto}h1{font-size:clamp(1.4rem,3vw,2rem);margin:0 0 6px}p{color:#536276;margin:6px 0 16px}.panel{background:white;border:1px solid #dce3ed;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #20304a08}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row>*{min-width:0}button,select,input{font:inherit}button,select{border:1px solid #b7c4d6;border-radius:8px;background:#fff;padding:9px 12px;color:inherit}button{cursor:pointer}button:hover{background:#eaf1fc}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5b9afa;outline-offset:2px}.primary{background:#175ac0;color:white;border-color:#175ac0}.primary:hover{background:#114b9f}.small{font-size:.87rem}.muted{color:#536276}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.month-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin-top:12px}.month-item{display:flex;align-items:center;gap:9px;border:1px solid #dce3ed;padding:9px;border-radius:8px;cursor:pointer}.swatch{height:12px;width:12px;border-radius:3px;flex-shrink:0}.month-item input{width:18px;height:18px;accent-color:#175ac0}.chart-wrap{height:390px;position:relative}canvas{display:block;width:100%;height:100%}#pointTip{position:absolute;pointer-events:none;display:none;background:#17263b;color:#fff;border-radius:8px;padding:7px 10px;font-size:13px;box-shadow:0 3px 12px #0004;white-space:nowrap;z-index:2;min-width:150px}.stats{font-weight:600;margin:12px 0 0}.table-wrap{overflow:auto;max-height:520px;border:1px solid #dce3ed;border-radius:9px}table{border-collapse:collapse;width:100%;min-width:400px}th,td{padding:8px 12px;text-align:left;border-bottom:1px solid #e8edf4}th{position:sticky;top:0;background:#eef3fa;z-index:1}td input{width:150px;max-width:100%;padding:7px;border:1px solid #becbdd;border-radius:6px}tr:nth-child(even){background:#fafbfd}.badge{background:#eaf2ff;color:#164c9a;padding:5px 9px;border-radius:7px}.status{min-height:1.4em;font-size:.9rem;color:#17623a}.danger{color:#b42318}.help{font-size:.92rem;line-height:1.6}details summary{cursor:pointer;font-weight:650}#tip{font-size:.9rem;min-height:1.4em}label{cursor:pointer}@media(max-width:600px){body{padding:10px}.panel{padding:12px}.chart-wrap{height:300px}.month-list{grid-template-columns:repeat(2,minmax(0,1fr))}.month-item{font-size:.85rem;padding:7px}}
+@media(prefers-color-scheme:dark){:root{color:#e8eef8;background:#111a29}.panel{background:#1b293b;border-color:#39495e}p,.muted{color:#afbdd0}button,select,td input{background:#24354a;color:#eef4fc;border-color:#64758b}button:hover{background:#344b66}.month-item,.table-wrap{border-color:#43536a}th{background:#30435b}td{border-color:#39495e}tr:nth-child(even){background:#202f42}.badge{background:#263d5d;color:#b7d3ff}.status{color:#8fe3b0}}
+</style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p>Comparaison quotidienne des mois. Données mises à jour directement dans GitHub.</p><section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:1.15rem">Graphique comparatif</h2><div class="controls"><label for="filterYear">Année affichée</label><select id="filterYear"></select><button id="allOn" type="button">Tout afficher</button><button id="allOff" type="button">Tout masquer</button></div></div><div class="month-list" id="monthList" aria-label="Mois visibles"></div><div class="chart-wrap"><canvas id="chart" role="img" aria-label="Courbes des ordonnances vérifiées par jour"></canvas><div id="pointTip" role="tooltip"></div></div><div class="stats" id="stats"></div></section></main><script>
+// ===== SAISIE QUOTIDIENNE : MODIFIER ICI DANS GITHUB =====
+// Chaque tableau contient 31 positions : jour 1, jour 2, ... jour 31.
+// null = jour non saisi ; 0 = zero ordonnance.
+// Pour un nouveau mois, copier un bloc et modifier AAAA-MM.
+// Laisser null pour les dates inexistantes (ex. 31 fevrier).
+const DONNEES = {
+  "2026-11": [
+    null, null, null, null, null, null, 526, 405, 455, 572, // 1-10
+    446, 378, 587, 501, 417, 515, 763, 591, 642, 575, // 11-20
+    567, 353, 527, 678, 608, 589, 522, 661, 523, 530, null // 21-31
+  ],
+  "2026-12": [
+    614, 691, 586, 519, 341, 374, 259, 612, 653, 572, // 1-10
+    590, 540, 283, null, null, null, null, null, null, null, // 11-20
+    null, null, null, null, null, null, null, null, null, null, null // 21-31
+  ]
+};
+// ===== FIN DES DONNEES =====
+(()=>{'use strict';
+const N=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const C=['#8c564b','#e377c2','#7f7f7f','#a1a500','#009da6','#5363c9','#843c39','#bd8a20','#9467bd','#ed7100','#d62728','#1f77b4'];
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('fr-CA',{maximumFractionDigits:1});
+const data={};for(const [k,values] of Object.entries(DONNEES)){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k)||!Array.isArray(values)||values.length!==31){console.warn('Mois invalide',k);continue}data[k]={};values.forEach((v,i)=>{if(Number.isSafeInteger(v)&&v>=0)data[k][String(i+1)]=v})}
+let visible=new Set(),filterYear=Number(Object.keys(data).sort().at(-1)?.slice(0,4))||new Date().getFullYear(),hoverDay=null,paintQueued=false;
+function key(y,m){return `${y}-${String(m).padStart(2,'0')}`};function days(y,m){return new Date(y,m,0).getDate()};function val(y,m,d){if(d>days(y,m))return null;const v=data[key(y,m)]?.[String(d)];return Number.isSafeInteger(v)&&v>=0?v:null}
+function requestPaint(){if(paintQueued)return;paintQueued=true;requestAnimationFrame(()=>{paintQueued=false;draw()})}
+function renderMonths(){const host=$('monthList');host.replaceChildren();N.forEach((n,i)=>{const m=i+1,label=document.createElement('label'),cb=document.createElement('input'),sw=document.createElement('span'),txt=document.createElement('span');label.className='month-item';cb.type='checkbox';cb.checked=visible.has(m);cb.addEventListener('change',()=>{cb.checked?visible.add(m):visible.delete(m);requestPaint()});sw.className='swatch';sw.style.background=C[i];txt.textContent=n;label.append(cb,sw,txt);host.append(label)})}
+function draw(){const canvas=$('chart'),box=canvas.parentElement,rect=box.getBoundingClientRect(),w=Math.max(280,rect.width),h=Math.max(200,rect.height),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const left=58,right=18,top=20,bottom=38,pw=w-left-right,ph=h-top-bottom;const series=[...visible].sort((a,b)=>a-b).map(m=>({m,points:Array.from({length:days(filterYear,m)},(_,i)=>val(filterYear,m,i+1))}));const nums=series.flatMap(s=>s.points.filter(v=>v!==null));const max=Math.max(0,...nums),yMax=Math.max(100,Math.ceil(max/100)*100);const x=d=>left+(d-1)/30*pw,y=v=>top+ph-(v/yMax)*ph;ctx.font='12px system-ui';ctx.textBaseline='middle';ctx.strokeStyle='#c5cfdd';ctx.fillStyle=getComputedStyle(document.documentElement).color;ctx.lineWidth=1;for(let v=0;v<=yMax;v+=100){const py=y(v);ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(w-right,py);ctx.stroke();ctx.textAlign='right';ctx.fillText(fmt(v),left-8,py)}ctx.textAlign='center';ctx.font=w<520?'9px system-ui':'11px system-ui';for(let d=1;d<=31;d++)ctx.fillText(d,x(d),h-18);
+series.forEach(s=>{ctx.strokeStyle=C[s.m-1];ctx.fillStyle=C[s.m-1];ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
+// Courbes de Bezier lisses, sans relier les jours dont la valeur est absente.
+const segments=[];let segment=[];s.points.forEach((v,i)=>{if(v===null){if(segment.length)segments.push(segment);segment=[]}else segment.push({x:x(i+1),y:y(v)})});if(segment.length)segments.push(segment);
+segments.forEach(points=>{ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=0;i<points.length-1;i++){const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];const cp1x=b.x+(c.x-a.x)/6,cp2x=c.x-(d.x-b.x)/6;const cp1y=Math.max(top,Math.min(top+ph,b.y+(c.y-a.y)/6)),cp2y=Math.max(top,Math.min(top+ph,c.y-(d.y-b.y)/6));ctx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,c.x,c.y)}ctx.stroke()});
+s.points.forEach((v,i)=>{if(v===null)return;ctx.beginPath();ctx.arc(x(i+1),y(v),2.5,0,Math.PI*2);ctx.fill()})});
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script>
-const MONTH_NAMES = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-// couleur par mois (le vert est réservé à la moyenne)
-const MONTH_COLORS = ['#8c564b','#e377c2','#7f7f7f','#bcbd22','#17becf','#6b6ecf','#843c39','#e7ba52','#9467bd','#ff7f0e','#d62728','#1f77b4'];
-const AVG_COLOR = '#2ca02c';
-
-const fr = (n, d) => n.toLocaleString('fr-CA', { minimumFractionDigits: d, maximumFractionDigits: d });
-const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
-// texte noir ou blanc selon la couleur de fond, pour rester lisible
-function textOn(hex) {
-  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
-  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#222' : '#fff';
-}
-
-// Le bloc de données a une paire de colonnes par mois : [date, nombre]. En-tête : mois, année, mois, année...
-function parseCSV(text) {
-  const rows = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/).map(r => r.split(/[,\t]/).map(s => s.trim()));
-  const head = rows[0], body = rows.slice(1), series = [];
-  for (let c = 0; c + 1 < head.length; c += 2) {
-    if (!/^\d{4}$/.test(head[c + 1])) break;            // s’arrête à la colonne « moyenne »
-    const vals = Array(31).fill(null);
-    let month = null, n = 0;
-    for (const r of body) {
-      const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(r[c] || '');
-      if (!m) continue;
-      if (month === null) month = +m[1];
-      const v = parseFloat(r[c + 1]);
-      if (!isNaN(v)) { vals[+m[2] - 1] = v; n++; }
-    }
-    if (n) series.push({ month, year: +head[c + 1], vals });  // les mois sans chiffres sont ignorés
-  }
-  return series.sort((a, b) => a.year - b.year || a.month - b.month);
-}
-
-const chips = [];
-function refresh(chart) {
-  const ds = chart.data.datasets;
-  const avgDs = ds.find(d => d.isAvg);
-  const shown = ds.map((d, i) => ({ d, i })).filter(o => o.d.isMonth && chart.isDatasetVisible(o.i));
-  const all = shown.flatMap(o => o.d.data.filter(v => v !== null));
-  const avg = all.length ? mean(all) : null;
-  avgDs.data = Array(31).fill(avg);
-  avgDs.label = avg === null ? 'Moyenne' : 'Moyenne (' + Math.round(avg) + ')';
-  chips.forEach((b, i) => { b.textContent = ds[i].label; });
-  document.getElementById('stats').textContent = avg === null ? 'Aucun mois sélectionné.' :
-    'Moyenne des mois affichés : ' + fr(avg, 1) + ' sur ' + all.length + ' jours. ' +
-    shown.map(o => {
-      const v = o.d.data.filter(x => x !== null);
-      return o.d.baseLabel + ' : ' + fr(mean(v), 1) + ' (' + v.length + ' jours)';
-    }).join(' | ');
-  chart.update();
-}
-
-function init() {
-  const msg = document.getElementById('msg');
-  let series;
-  try {
-    series = parseCSV(document.getElementById('csv-data').textContent);
-    if (!series.length) throw new Error('aucun chiffre trouvé dans le bloc de données');
-  } catch (err) {
-    msg.textContent = 'Impossible de lire les données : ' + err.message + '.';
-    return;
-  }
-
-  const multiYear = new Set(series.map(s => s.year)).size > 1;
-  const datasets = series.map(s => {
-    const name = MONTH_NAMES[s.month - 1] + (multiYear ? ' ' + s.year : '');
-    const color = MONTH_COLORS[s.month - 1];
-    return { label: name, baseLabel: name, isMonth: true, data: s.vals,
-             borderColor: color, backgroundColor: color, borderWidth: 2.5,
-             tension: 0.4, spanGaps: false, pointRadius: 3.5, pointHoverRadius: 6 };
-  });
-  datasets.push({ label: 'Moyenne', isAvg: true, data: Array(31).fill(null),
-                  borderColor: AVG_COLOR, backgroundColor: AVG_COLOR, borderWidth: 2,
-                  borderDash: [2, 5], borderCapStyle: 'round', pointRadius: 0, pointHoverRadius: 0 });
-
-  const chart = new Chart(document.getElementById('chart'), {
-    type: 'line',
-    data: { labels: Array.from({ length: 31 }, (_, i) => i + 1), datasets },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      scales: {
-        x: { title: { display: true, text: 'Jour du mois' }, grid: { color: '#e3e3e3' } },
-        y: { beginAtZero: true, title: { display: true, text: 'Ordonnances vérifiées' }, grid: { color: '#e3e3e3' } }
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          filter: it => it.raw !== null && !it.dataset.isAvg,
-          callbacks: {
-            title: items => 'Jour ' + items[0].label,
-            label: it => it.dataset.label + ' : ' + it.parsed.y
-          }
-        }
-      }
-    }
-  });
-
-  // boîtes cliquables, de la couleur de chaque courbe
-  const legend = document.getElementById('legend');
-  datasets.forEach((d, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'chip';
-    b.style.setProperty('--c', d.borderColor);
-    b.style.setProperty('--t', textOn(d.borderColor));
-    b.setAttribute('aria-pressed', 'true');
-    b.addEventListener('click', () => {
-      const show = !chart.isDatasetVisible(i);
-      chart.setDatasetVisibility(i, show);
-      b.setAttribute('aria-pressed', String(show));
-      refresh(chart);
-    });
-    chips.push(b);
-    legend.appendChild(b);
-  });
-  refresh(chart);
-}
-init();
-</script>
-</body>
-</html>
+if(hoverDay!==null){const px=x(hoverDay);ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,top+ph);ctx.stroke();ctx.setLineDash([]);const tip=$('pointTip');tip.replaceChildren();const heading=document.createElement('strong');heading.textContent=`Jour ${hoverDay} · ${filterYear}`;tip.append(heading);let hasData=false;for(const item of series){const v=item.points[hoverDay-1];const line=document.createElement('div');line.style.display='flex';line.style.alignItems='center';line.style.gap='7px';line.style.marginTop='5px';const dot=document.createElement('span');dot.style.cssText=`display:inline-block;width:9px;height:9px;border-radius:50%;background:${C[item.m-1]};flex-shrink:0`;const text=document.createElement('span');text.textContent=`${N[item.m-1]} : ${v===null?'—':fmt(v)}`;line.append(dot,text);tip.append(line);if(v!==null){hasData=true;ctx.fillStyle=C[item.m-1];ctx.beginPath();ctx.arc(px,y(v),5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}}if(!series.length){const line=document.createElement('div');line.textContent='Aucun mois affiché';tip.append(line)}tip.style.display='block';tip.style.left=Math.max(4,Math.min(w-tip.offsetWidth-4,px+12))+'px';tip.style.top='8px'}else $('pointTip').style.display='none';
+$('stats').textContent=nums.length?`Moyenne des mois affichés : ${fmt(nums.reduce((a,b)=>a+b,0)/nums.length)} ordonnances (${nums.length} journées renseignées).`:'Aucune donnée pour les mois affichés.';
+canvas._plot={left,pw,top,ph,yMax,series};}
+const years=[...new Set(Object.keys(data).map(k=>Number(k.slice(0,4))))].sort((a,b)=>b-a);if(!years.length)years.push(filterYear);for(const y of years)$('filterYear').add(new Option(String(y),String(y)));
+$('filterYear').value=String(filterYear);function refreshMonths(){visible=new Set();for(let m=1;m<=12;m++)if(Object.keys(data[key(filterYear,m)]||{}).length)visible.add(m);renderMonths();requestPaint()}
+$('filterYear').addEventListener('change',e=>{filterYear=Number(e.target.value);refreshMonths()});$('allOn').addEventListener('click',()=>{visible=new Set(Array.from({length:12},(_,i)=>i+1));renderMonths();requestPaint()});$('allOff').addEventListener('click',()=>{visible.clear();renderMonths();requestPaint()});
+$('chart').addEventListener('pointermove',e=>{const canvas=e.currentTarget,r=canvas.getBoundingClientRect(),p=canvas._plot;if(!p)return;const mx=e.clientX-r.left;const day=mx>=p.left-8&&mx<=p.left+p.pw+8?Math.max(1,Math.min(31,Math.round(1+(mx-p.left)/p.pw*30))):null;if(day!==hoverDay){hoverDay=day;requestPaint()}});$('chart').addEventListener('pointerleave',()=>{hoverDay=null;requestPaint()});
+new ResizeObserver(requestPaint).observe($('chart').parentElement);
+refreshMonths();})();
+</script></body></html>
