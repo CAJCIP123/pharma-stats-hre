@@ -27,21 +27,21 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 @media(prefers-color-scheme:dark){:root{background:#f2f3f2;color:#253448}.panel{background:#fff;border-color:#d7dddf;border-top-color:#8b7655}.month{background:#fafbfc;border-color:#d9e0e4}button,select{background:#fff;color:#263d4c;border-color:#bcc8cf}}
 
 /* Habillage inspire des teintes du Reseau de sante Vitalite : sans logo officiel. */
-:root{color:#233b52;background:#eef5f8}
-body{background:linear-gradient(145deg,#eaf3f8 0%,#f6f9fb 48%,#edf5f1 100%)}
+:root{color:#263248;background:#f4f6fa}
+body{background:#f4f6fa}
 main{max-width:1180px}
-h1{color:#fff;background:linear-gradient(105deg,#145b91 0%,#2476a2 60%,#4969a0 100%);padding:26px 30px 23px;border-radius:14px 14px 0 0;margin:10px 0 0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;letter-spacing:-.025em;box-shadow:0 9px 26px #16577e20}
-main>p{background:#fff;color:#3e6277!important;padding:14px 30px 16px;margin:0 0 22px;border:1px solid #dce8ef;border-top:0;border-radius:0 0 14px 14px;box-shadow:0 9px 26px #16577e0b}
-.panel{border:1px solid #d6e4ec;border-top:4px solid #62a74d;background:#fff;box-shadow:0 9px 28px #16577e12;border-radius:12px}
+h1{color:#fff;background:#29368f;padding:26px 30px 23px;border-radius:14px 14px 0 0;margin:10px 0 0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;letter-spacing:-.025em;box-shadow:0 4px 14px #29368f1a}
+main>p{background:#fff;color:#4f5c73!important;padding:14px 30px 16px;margin:0 0 22px;border:1px solid #dce2ed;border-top:0;border-radius:0 0 14px 14px}
+.panel{border:1px solid #d9deea;border-top:4px solid #a6b72b;background:#fff;box-shadow:0 5px 20px #29368f0d;border-radius:12px}
 .row{border-bottom-color:#e0ebf0}
-button,select{color:#185477;border-color:#b9d3df;background:#f8fbfd}
-button:hover,select:hover{background:#eaf4f9}
-.month{border-color:#d7e5ec;background:#f9fcfd}
-.month:has(input:checked){background:#eef7f9;border-color:#a8cbd7}
-.month input,.average input{accent-color:#2b7a98}
-.chart{border-color:#dce9ef;background:#fff}
-.average{border-top-color:#e0ebf0;color:#2e526a}
-.tip{background:#194f72;border-color:#78afc7}
+button,select{color:#29368f;border-color:#c8cee0;background:#fff}
+button:hover,select:hover{background:#f1f2f8}
+.month{border-color:#dce1ec;background:#fafbfc}
+.month:has(input:checked){background:#f1eff8;border-color:#8b7fc0}
+.month input,.average input{accent-color:#29368f}
+.chart{border-color:#dce1ec;background:#fff}
+.average{border-top-color:#dce1ec;color:#39465f}
+.tip{background:#29368f;border-color:#8b7fc0}
 @media(max-width:600px){h1{padding:19px 15px 17px}main>p{padding:12px 15px}}
 .months{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:12px 0}
 .month{gap:6px;padding:7px 8px;font-size:.88rem}
@@ -87,6 +87,20 @@ button:hover,select:hover{background:#eaf4f9}
 .weekday-dot{background:#23836b}
 .weekend-dot{background:#17263b}
 @media(max-width:700px){.viz-layout{grid-template-columns:1fr}.total-card{padding:12px 14px}.total-card h2{margin-bottom:6px}.total-value{font-size:1.8rem}}
+.all-toggle,.year-dropdown summary,.month-dropdown summary{border-color:#c8cee0;background:#fff;color:#29368f}
+.all-toggle:hover,.year-dropdown summary:hover,.month-dropdown summary:hover{background:#f1f2f8}
+.all-toggle:has(input:checked){background:#29368f;color:#fff;border-color:#29368f}
+.all-toggle input{accent-color:#29368f}
+.year-options,.month-options{border-color:#d9deea;background:#fff;box-shadow:0 6px 18px #29368f18}
+.year-option:has(input:checked),.month-option:has(input:checked){background:#f1eff8}
+.year-option input,.month-option input{accent-color:#29368f}
+.total-card{border-color:#d9deea;border-left-color:#a6b72b;background:#fafbfc}
+.total-card h2,.marker-legend h3{color:#29368f}
+.total-value{color:#29368f}
+.marker-legend{border-top-color:#d9deea}
+.legend-item,.total-detail{color:#536078}
+.weekday-dot{background:#29368f}
+.weekend-dot{background:#17263b}
 </style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><details class="month-dropdown" id="month-dropdown"><summary id="months-summary" aria-disabled="true" tabindex="-1">Mois</summary><div class="month-options" id="months" role="group" aria-label="Sélection des mois"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label></div><div class="viz-layout"><aside class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span><div class="marker-legend" aria-label="Légende des points"><h3>Points du graphique</h3><div class="legend-item"><span class="legend-dot weekday-dot"></span><span>Jour de semaine (couleur du mois)</span></div><div class="legend-item"><span class="legend-dot weekend-dot"></span><span>Fin de semaine (bleu foncé)</span></div></div></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
 // ==================== SAISIE QUOTIDIENNE GITHUB ====================
 // Chaque mois contient 31 nombres, dans l'ordre des jours 1 à 31.
@@ -107,7 +121,7 @@ const DONNEES = {
 };
 // ==================== FIN DE LA SAISIE ====================
 const N=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-const C=['#1769AA','#C05A91','#65737E','#8A951B','#008C91','#6255B8','#D35430','#B48A18','#8C55A2','#D97720','#BD3548','#23836B'];
+const C=['#29368F','#796DB2','#6271B6','#77851D','#49658F','#A6B72B','#51449A','#687BBF','#879522','#9589C7','#304B9B','#667A20'];
 const WEEKEND_COLOR='#17263b';
 const $=id=>document.getElementById(id), format=v=>v.toLocaleString('fr-CA',{maximumFractionDigits:1});
 const years=[...new Set(Object.keys(DONNEES).filter(k=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)).map(k=>Number(k.slice(0,4))))].sort((a,b)=>b-a);
