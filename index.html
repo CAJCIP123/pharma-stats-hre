@@ -121,7 +121,7 @@ const DONNEES = {
 };
 // ==================== FIN DE LA SAISIE ====================
 const N=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-const C=['#29368F','#796DB2','#6271B6','#77851D','#49658F','#A6B72B','#51449A','#687BBF','#879522','#9589C7','#304B9B','#667A20'];
+const C=['#A23F73','#C05A91','#65737E','#8A951B','#008C91','#6255B8','#D35430','#B48A18','#8C55A2','#D97720','#BD3548','#23836B'];
 const WEEKEND_COLOR='#17263b';
 const $=id=>document.getElementById(id), format=v=>v.toLocaleString('fr-CA',{maximumFractionDigits:1});
 const years=[...new Set(Object.keys(DONNEES).filter(k=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)).map(k=>Number(k.slice(0,4))))].sort((a,b)=>b-a);
