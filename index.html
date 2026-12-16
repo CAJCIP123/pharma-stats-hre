@@ -75,12 +75,12 @@ button:hover,select:hover{background:#f1f2f8}
 .all-toggle:has(input:disabled){opacity:.55;cursor:not-allowed}
 .all-toggle input:disabled{cursor:not-allowed}
 .control-label{font-weight:600}
-.viz-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:stretch}
+.viz-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:stretch}
 .total-card{align-self:start;padding:18px 14px;border:1px solid #d6e4ec;border-left:4px solid #62a74d;border-radius:9px;background:#f8fbfd}
 .total-card h2{margin:0 0 14px;font-size:1rem;color:#2e526a}
-.total-value{display:block;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;color:#185477;overflow-wrap:anywhere}
+.total-value{display:block;font-size:clamp(1.05rem,1.35vw,1.3rem);line-height:1.1;color:#185477;overflow-wrap:anywhere}
 .total-detail{display:block;margin-top:10px;font-size:.85rem;line-height:1.45;color:#536f81}
-@media(max-width:700px){.viz-layout{grid-template-columns:1fr}.total-card{padding:12px 14px}.total-card h2{margin-bottom:6px}.total-value{font-size:1.8rem}}
+@media(max-width:700px){.viz-layout{grid-template-columns:1fr}.total-card{padding:12px 14px}.total-card h2{margin-bottom:6px}.total-value{font-size:1.15rem}}
 .all-toggle,.year-dropdown summary,.month-dropdown summary{border-color:#c8cee0;background:#fff;color:#29368f}
 .all-toggle:hover,.year-dropdown summary:hover,.month-dropdown summary:hover{background:#f1f2f8}
 .all-toggle:has(input:checked){background:#29368f;color:#fff;border-color:#29368f}
@@ -90,9 +90,13 @@ button:hover,select:hover{background:#f1f2f8}
 .year-option input,.month-option input{accent-color:#29368f}
 .total-card{border-color:#d9deea;border-left-color:#a6b72b;background:#fafbfc}
 .total-card h2{color:#29368f}
-.total-value{color:#29368f}
+.total-value{font-size:clamp(1.05rem,1.35vw,1.3rem);color:#29368f}
 .total-detail{color:#536078}
-</style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><details class="month-dropdown" id="month-dropdown"><summary id="months-summary" aria-disabled="true" tabindex="-1">Mois</summary><div class="month-options" id="months" role="group" aria-label="Sélection des mois"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label><label class="all-toggle"><input type="checkbox" id="weekends">Fin de semaine</label></div><div class="viz-layout"><aside class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
+.chart{height:450px}
+.viz-layout{grid-template-columns:190px minmax(0,1fr)}
+@media(max-width:700px){.viz-layout{grid-template-columns:1fr}.chart{height:350px}.total-value{font-size:1.15rem}}
+.y-axis-title{position:absolute;z-index:1;left:15px;top:50%;transform:translate(-50%,-50%) rotate(-90deg);transform-origin:center;color:#29368f;font-size:13px;font-weight:700;line-height:1.2;letter-spacing:normal;white-space:nowrap;pointer-events:none}
+</style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><details class="month-dropdown" id="month-dropdown"><summary id="months-summary" aria-disabled="true" tabindex="-1">Mois</summary><div class="month-options" id="months" role="group" aria-label="Sélection des mois"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label><label class="all-toggle"><input type="checkbox" id="weekends">Fin de semaine</label></div><div class="viz-layout"><aside class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span></aside><div class="chart"><span class="y-axis-title" aria-hidden="true">Ordonnances vérifiées</span><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
 // ==================== SAISIE QUOTIDIENNE GITHUB ====================
 // Chaque mois contient 31 nombres, dans l'ordre des jours 1 à 31.
 // null = donnée absente ; 0 = zéro ordonnance.
@@ -128,7 +132,7 @@ function draw(){
   const canvas=$('graph'),rect=canvas.getBoundingClientRect(),w=Math.max(280,rect.width),h=Math.max(220,rect.height),scale=Math.min(devicePixelRatio||1,3);
   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
   const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
-  const L=66,R=18,T=20,B=58,pw=w-L-R,ph=h-T-B,x=d=>L+(d-1)/30*pw;
+  const L=54,R=18,T=20,B=54,pw=w-L-R,ph=h-T-B,x=d=>L+(d-1)/30*pw;
   const yearOrder=[...years].sort((a,b)=>a-b);
   const series=[...selectedYears].sort((a,b)=>a-b).flatMap(year=>[...visible].sort((a,b)=>a-b).map(m=>({year,m,points:Array.from({length:31},(_,i)=>value(m,i+1,year))})).filter(s=>s.points.some(v=>v!==null)));
   const vals=series.flatMap(s=>s.points.filter(v=>v!==null));
@@ -137,8 +141,7 @@ function draw(){
   ctx.font=`600 ${w<520?11:13}px system-ui`;ctx.textBaseline='middle';ctx.strokeStyle='#d5e0e8';ctx.fillStyle='#243b53';
   for(let v=0;v<=top;v+=100){const py=y(v);ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(w-R,py);ctx.stroke();ctx.textAlign='right';ctx.fillText(format(v),L-7,py)}
   ctx.textAlign='center';for(let d=1;d<=31;d++)ctx.fillText(d,x(d),h-41);
-  ctx.font=`700 ${w<520?13:15}px system-ui`;ctx.fillText('Jour du mois',L+pw/2,h-14);
-  ctx.save();ctx.translate(14,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('Nombre d’ordonnances vérifiées',0,0);ctx.restore();
+  ctx.font=`700 ${w<520?13:15}px system-ui`;ctx.fillText('Jour',L+pw/2,h-13);
   function line(points,color,dash){ctx.strokeStyle=color;ctx.lineWidth=dash.length?3:2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dash);let segment=[];function flush(){if(!segment.length)return;ctx.beginPath();ctx.moveTo(segment[0].x,segment[0].y);for(let i=0;i<segment.length-1;i++){const a=segment[Math.max(0,i-1)],b=segment[i],c=segment[i+1],d=segment[Math.min(segment.length-1,i+2)];ctx.bezierCurveTo(b.x+(c.x-a.x)/6,Math.max(T,Math.min(T+ph,b.y+(c.y-a.y)/6)),c.x-(d.x-b.x)/6,Math.max(T,Math.min(T+ph,c.y-(d.y-b.y)/6)),c.x,c.y)}ctx.stroke();segment=[]}points.forEach((v,i)=>{if(v===null)flush();else segment.push({x:x(i+1),y:y(v)})});flush();ctx.setLineDash([])}
   function weekendLine(points,color,yearIndex,month){ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';for(let i=0;i<points.length-1;i++){if(points[i]===null||points[i+1]===null)continue;const a=points[Math.max(0,i-1)]===null||i===0?{x:x(i+1),y:y(points[i])}:{x:x(i),y:y(points[i-1])},b={x:x(i+1),y:y(points[i])},c={x:x(i+2),y:y(points[i+1])},d=points[i+2]===undefined||points[i+2]===null?c:{x:x(i+3),y:y(points[i+2])};const weekend=isWeekend(yearIndex,month,i+1)&&isWeekend(yearIndex,month,i+2);ctx.strokeStyle=color;ctx.globalAlpha=weekend?1:.35;ctx.setLineDash(weekend?[]:[5,4]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.bezierCurveTo(b.x+(c.x-a.x)/6,Math.max(T,Math.min(T+ph,b.y+(c.y-a.y)/6)),c.x-(d.x-b.x)/6,Math.max(T,Math.min(T+ph,c.y-(d.y-b.y)/6)),c.x,c.y);ctx.stroke()}ctx.globalAlpha=1;ctx.setLineDash([])}
   const weekendMode=$('weekends').checked;
