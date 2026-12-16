@@ -96,6 +96,10 @@ button:hover,select:hover{background:#f1f2f8}
 .chart{height:450px}
 .viz-layout{grid-template-columns:190px minmax(0,1fr)}
 @media(max-width:700px){.viz-layout{grid-template-columns:1fr}.chart{height:350px}.total-value{font-size:1.15rem}}
+.zoom-controls{position:absolute;z-index:4;right:10px;bottom:8px;display:flex;gap:5px}
+.zoom-controls button{display:grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border:1px solid #c8cee0;border-radius:6px;background:#fff;color:#29368f;font:600 19px/1 system-ui,sans-serif;box-shadow:0 1px 4px #29368f20;cursor:pointer}
+.zoom-controls button:hover:not(:disabled){background:#f1f2f8}
+.zoom-controls button:disabled{opacity:.45;cursor:not-allowed}
 </style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><details class="month-dropdown" id="month-dropdown"><summary id="months-summary" aria-disabled="true" tabindex="-1">Mois</summary><div class="month-options" id="months" role="group" aria-label="Sélection des mois"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label><label class="all-toggle"><input type="checkbox" id="weekends">Fin de semaine</label></div><div class="viz-layout"><aside class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span><span class="collection-start">Collecte débutée le 7 novembre 2026</span></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
 // ==================== SAISIE QUOTIDIENNE GITHUB ====================
 // Chaque mois contient 31 nombres, dans l'ordre des jours 1 à 31.
@@ -119,8 +123,16 @@ const N=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Sep
 const C=['#A23F73','#C05A91','#65737E','#8A951B','#008C91','#6255B8','#D35430','#B48A18','#8C55A2','#D97720','#BD3548','#23836B'];
 const $=id=>document.getElementById(id), format=v=>v.toLocaleString('fr-CA',{maximumFractionDigits:1});
 const years=[...new Set(Object.keys(DONNEES).filter(k=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)).map(k=>Number(k.slice(0,4))))].sort((a,b)=>b-a);
-if(!years.length)years.push(new Date().getFullYear());let selectedYears=new Set([years[0]]),visible=new Set(),hover=null,pending=false;
+if(!years.length)years.push(new Date().getFullYear());let selectedYears=new Set([years[0]]),visible=new Set(),hover=null,pending=false,zoom=1;
 const YEAR_DASHES=[[],[8,5],[2,4],[10,4,2,4],[1,4]];
+const zoomControls=document.createElement('div');zoomControls.className='zoom-controls';zoomControls.setAttribute('aria-label','Contrôles de zoom du graphique');
+function zoomButton(text,label,action){const button=document.createElement('button');button.type='button';button.textContent=text;button.setAttribute('aria-label',label);button.title=label;button.addEventListener('click',action);zoomControls.append(button);return button}
+const zoomIn=zoomButton('+','Zoom avant',()=>{zoom=Math.min(4,Math.round((zoom+0.25)*100)/100);updateZoomButtons();paint()});
+const zoomOut=zoomButton('−','Zoom arrière',()=>{zoom=Math.max(1,Math.round((zoom-0.25)*100)/100);updateZoomButtons();paint()});
+const zoomReset=zoomButton('↺','Réinitialiser le zoom',()=>{zoom=1;updateZoomButtons();paint()});
+function updateZoomButtons(){zoomIn.disabled=zoom>=4;zoomOut.disabled=zoom<=1;zoomReset.disabled=zoom===1}
+updateZoomButtons();
+$('graph').parentElement.append(zoomControls);
 function days(m,y){return new Date(y,m,0).getDate()}
 function value(m,d,y){if(d>days(m,y))return null;const v=DONNEES[`${y}-${String(m).padStart(2,'0')}`]?.[d-1];return Number.isSafeInteger(v)&&v>=0?v:null}
 function isWeekend(y,m,d){const weekday=new Date(y,m-1,d).getDay();return weekday===0||weekday===6}
@@ -132,29 +144,31 @@ function draw(){
   const canvas=$('graph'),rect=canvas.getBoundingClientRect(),w=Math.max(280,rect.width),h=Math.max(220,rect.height),scale=Math.min(Math.max(devicePixelRatio||1,2),3);
   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
   const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
-  const L=62,R=18,T=20,B=54,pw=w-L-R,ph=h-T-B,x=d=>L+(d-1)/30*pw;
+  const L=62,R=18,T=20,B=82,pw=w-L-R,ph=h-T-B,x=d=>L+pw/2+(d-16)*pw/30*zoom;
   const yearOrder=[...years].sort((a,b)=>a-b);
   const series=[...selectedYears].sort((a,b)=>a-b).flatMap(year=>[...visible].sort((a,b)=>a-b).map(m=>({year,m,points:Array.from({length:31},(_,i)=>value(m,i+1,year))})).filter(s=>s.points.some(v=>v!==null)));
   const vals=series.flatMap(s=>s.points.filter(v=>v!==null));
   const scaleVals=vals.length?vals:Object.keys(DONNEES).flatMap(key=>{const [year,month]=key.split('-').map(Number);return Array.from({length:31},(_,i)=>value(month,i+1,year))}).filter(v=>v!==null);
-  const max=Math.max(100,...scaleVals),top=Math.ceil(max/100)*100,y=v=>T+ph-v/top*ph;
+  const max=Math.max(100,...scaleVals),top=Math.ceil(max/100)*100,yMin=top/2-top/(2*zoom),yMax=top/2+top/(2*zoom),y=v=>T+ph-(v-yMin)/(yMax-yMin)*ph;
   ctx.font=`600 ${w<520?11:13}px system-ui`;ctx.textBaseline='middle';ctx.strokeStyle='#d5e0e8';ctx.fillStyle='#243b53';
-  ctx.strokeStyle='#edf0f5';ctx.lineWidth=.7;for(let v=0;v<=top;v+=20){if(v%100===0)continue;const py=y(v);ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(w-R,py);ctx.stroke()}
+  ctx.strokeStyle='#edf0f5';ctx.lineWidth=.7;for(let v=Math.ceil(yMin/20)*20;v<=yMax;v+=20){if(v%100===0)continue;const py=y(v);ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(w-R,py);ctx.stroke()}
   ctx.strokeStyle='#d5e0e8';ctx.lineWidth=1;
-  for(let v=0;v<=top;v+=100){const py=y(v);ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(w-R,py);ctx.stroke();ctx.textAlign='right';ctx.fillText(format(v),L-7,py)}
-  ctx.textAlign='center';for(let d=1;d<=31;d++)ctx.fillText(d,x(d),h-41);
+  for(let v=Math.ceil(yMin/100)*100;v<=yMax;v+=100){const py=y(v);ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(w-R,py);ctx.stroke();ctx.textAlign='right';ctx.fillText(format(v),L-7,py)}
+  const dayLabelStep=Math.max(1,Math.ceil(20/(pw/30*zoom)));ctx.textAlign='center';for(let d=1;d<=31;d+=dayLabelStep){const px=x(d);if(px>=L&&px<=L+pw)ctx.fillText(d,px,h-62)}
   const axisTitleFont=`700 ${w<520?16:18}px system-ui`;
-  ctx.font=axisTitleFont;ctx.fillText('Jour',L+pw/2,h-13);
+  ctx.font=axisTitleFont;ctx.fillText('Jour',L+pw/2,h-22);
   ctx.save();ctx.font=axisTitleFont;ctx.fillStyle='#29368f';ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(Math.round(18*scale)/scale,Math.round((T+ph/2)*scale)/scale);ctx.rotate(-Math.PI/2);ctx.fillText('Ordonnances vérifiées',0,0);ctx.restore();
   function line(points,color,dash){ctx.strokeStyle=color;ctx.lineWidth=dash.length?3:2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dash);let segment=[];function flush(){if(!segment.length)return;ctx.beginPath();ctx.moveTo(segment[0].x,segment[0].y);for(let i=0;i<segment.length-1;i++){const a=segment[Math.max(0,i-1)],b=segment[i],c=segment[i+1],d=segment[Math.min(segment.length-1,i+2)];ctx.bezierCurveTo(b.x+(c.x-a.x)/6,Math.max(T,Math.min(T+ph,b.y+(c.y-a.y)/6)),c.x-(d.x-b.x)/6,Math.max(T,Math.min(T+ph,c.y-(d.y-b.y)/6)),c.x,c.y)}ctx.stroke();segment=[]}points.forEach((v,i)=>{if(v===null)flush();else segment.push({x:x(i+1),y:y(v)})});flush();ctx.setLineDash([])}
   function weekendLine(points,color,yearIndex,month){ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';for(let i=0;i<points.length-1;i++){if(points[i]===null||points[i+1]===null)continue;const a=points[Math.max(0,i-1)]===null||i===0?{x:x(i+1),y:y(points[i])}:{x:x(i),y:y(points[i-1])},b={x:x(i+1),y:y(points[i])},c={x:x(i+2),y:y(points[i+1])},d=points[i+2]===undefined||points[i+2]===null?c:{x:x(i+3),y:y(points[i+2])};const weekend=isWeekend(yearIndex,month,i+1)&&isWeekend(yearIndex,month,i+2);ctx.strokeStyle=color;ctx.globalAlpha=weekend?1:.35;ctx.setLineDash(weekend?[]:[5,4]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.bezierCurveTo(b.x+(c.x-a.x)/6,Math.max(T,Math.min(T+ph,b.y+(c.y-a.y)/6)),c.x-(d.x-b.x)/6,Math.max(T,Math.min(T+ph,c.y-(d.y-b.y)/6)),c.x,c.y);ctx.stroke()}ctx.globalAlpha=1;ctx.setLineDash([])}
   const weekendMode=$('weekends').checked;
+  ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();
   series.forEach(s=>{const yearIndex=yearOrder.indexOf(s.year),dash=YEAR_DASHES[yearIndex%YEAR_DASHES.length];if(weekendMode)weekendLine(s.points,C[s.m-1],s.year,s.m);else line(s.points,C[s.m-1],dash);s.points.forEach((v,i)=>{if(v===null||weekendMode&&!isWeekend(s.year,s.m,i+1))return;ctx.fillStyle=C[s.m-1];ctx.beginPath();ctx.arc(x(i+1),y(v),2.5,0,Math.PI*2);ctx.fill()})});
   const showAvg=$('average').checked;const globalAvg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;if(showAvg&&globalAvg!==null){ctx.beginPath();ctx.strokeStyle='#111827';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.moveTo(x(1),y(globalAvg));ctx.lineTo(x(31),y(globalAvg));ctx.stroke();ctx.setLineDash([]);}
   const tip=$('tip');if(hover!==null){const px=x(hover);ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+ph);ctx.stroke();ctx.setLineDash([]);tip.replaceChildren();const title=document.createElement('strong');title.textContent=`Jour ${hover}`;tip.append(title);for(const s of series){if(weekendMode&&!isWeekend(s.year,s.m,hover))continue;const v=s.points[hover-1],row=document.createElement('div'),dot=document.createElement('span');row.style.marginTop='5px';dot.style.cssText=`display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:${C[s.m-1]}`;row.append(dot,document.createTextNode(`${N[s.m-1]} ${s.year} : ${v===null?'—':format(v)}`));tip.append(row);if(v!==null){ctx.fillStyle=C[s.m-1];ctx.beginPath();ctx.arc(px,y(v),5,0,Math.PI*2);ctx.fill()}}tip.style.display='block';tip.style.left=Math.max(4,Math.min(w-tip.offsetWidth-4,px+12))+'px';tip.style.top='8px'}else tip.style.display='none';
+  ctx.restore();
   const total=vals.reduce((a,b)=>a+b,0);$('total-value').textContent=format(total);$('total-detail').textContent=`${vals.length} jour${vals.length===1?'':'s'}`;
-  $('stats').textContent=vals.length?`Moyenne globale des journées affichées : ${format(total/vals.length)} (${vals.length} valeurs).`:'Aucune donnée pour les mois affichés.';canvas._plot={L,pw};
+  $('stats').textContent=vals.length?`Moyenne globale des journées affichées : ${format(total/vals.length)} (${vals.length} valeurs).`:'Aucune donnée pour les mois affichés.';canvas._plot={L,pw,zoom};
 }
-$('graph').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect(),p=e.currentTarget._plot;if(!p)return;const mx=e.clientX-r.left;const day=mx>=p.L-8&&mx<=p.L+p.pw+8?Math.max(1,Math.min(31,Math.round(1+(mx-p.L)/p.pw*30))):null;if(day!==hover){hover=day;paint()}});$('graph').addEventListener('pointerleave',()=>{hover=null;paint()});
+$('graph').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect(),p=e.currentTarget._plot;if(!p)return;const mx=e.clientX-r.left;const day=mx>=p.L&&mx<=p.L+p.pw?Math.max(1,Math.min(31,Math.round(16+(mx-p.L-p.pw/2)/(p.pw/30*p.zoom)))):null;if(day!==hover){hover=day;paint()}});$('graph').addEventListener('pointerleave',()=>{hover=null;paint()});
 $('months-summary').addEventListener('click',e=>{if(!selectedYears.size)e.preventDefault()});$('all').addEventListener('change',e=>{if(!selectedYears.size){e.target.checked=false;return}visible=e.target.checked?new Set(Array.from({length:12},(_,i)=>i+1)):new Set();months();paint()});$('weekends').addEventListener('change',paint);$('average').addEventListener('change',paint);new ResizeObserver(paint).observe($('graph').parentElement);refresh(true);
 </script></body></html>
