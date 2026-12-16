@@ -80,12 +80,6 @@ button:hover,select:hover{background:#f1f2f8}
 .total-card h2{margin:0 0 14px;font-size:1rem;color:#2e526a}
 .total-value{display:block;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;color:#185477;overflow-wrap:anywhere}
 .total-detail{display:block;margin-top:10px;font-size:.85rem;line-height:1.45;color:#536f81}
-.marker-legend{margin-top:14px;padding-top:12px;border-top:1px solid #d6e4ec}
-.marker-legend h3{margin:0 0 9px;font-size:.9rem;color:#2e526a}
-.legend-item{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:.82rem;color:#536f81}
-.legend-dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%}
-.weekday-dot{background:#23836b}
-.weekend-dot{background:#17263b}
 @media(max-width:700px){.viz-layout{grid-template-columns:1fr}.total-card{padding:12px 14px}.total-card h2{margin-bottom:6px}.total-value{font-size:1.8rem}}
 .all-toggle,.year-dropdown summary,.month-dropdown summary{border-color:#c8cee0;background:#fff;color:#29368f}
 .all-toggle:hover,.year-dropdown summary:hover,.month-dropdown summary:hover{background:#f1f2f8}
@@ -95,13 +89,10 @@ button:hover,select:hover{background:#f1f2f8}
 .year-option:has(input:checked),.month-option:has(input:checked){background:#f1eff8}
 .year-option input,.month-option input{accent-color:#29368f}
 .total-card{border-color:#d9deea;border-left-color:#a6b72b;background:#fafbfc}
-.total-card h2,.marker-legend h3{color:#29368f}
+.total-card h2{color:#29368f}
 .total-value{color:#29368f}
-.marker-legend{border-top-color:#d9deea}
-.legend-item,.total-detail{color:#536078}
-.weekday-dot{background:#29368f}
-.weekend-dot{background:#17263b}
-</style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><details class="month-dropdown" id="month-dropdown"><summary id="months-summary" aria-disabled="true" tabindex="-1">Mois</summary><div class="month-options" id="months" role="group" aria-label="Sélection des mois"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label><label class="all-toggle"><input type="checkbox" id="weekends">Fin de semaine</label></div><div class="viz-layout"><aside class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span><div class="marker-legend" aria-label="Légende des points"><h3>Points du graphique</h3><div class="legend-item"><span class="legend-dot weekday-dot"></span><span>Jour de semaine (couleur du mois)</span></div><div class="legend-item"><span class="legend-dot weekend-dot"></span><span>Fin de semaine (bleu foncé)</span></div></div></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
+.total-detail{color:#536078}
+</style></head><body><main><h1>Nombre d’ordonnances vérifiées</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><details class="month-dropdown" id="month-dropdown"><summary id="months-summary" aria-disabled="true" tabindex="-1">Mois</summary><div class="month-options" id="months" role="group" aria-label="Sélection des mois"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label><label class="all-toggle"><input type="checkbox" id="weekends">Fin de semaine</label></div><div class="viz-layout"><aside class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div><label class="average"><input type="checkbox" id="average" checked><span class="stats" id="stats" style="margin:0"></span></label></section></main><script>
 // ==================== SAISIE QUOTIDIENNE GITHUB ====================
 // Chaque mois contient 31 nombres, dans l'ordre des jours 1 à 31.
 // null = donnée absente ; 0 = zéro ordonnance.
@@ -115,14 +106,13 @@ const DONNEES = {
   ],
   "2026-12": [
     614, 691, 586, 519, 341, 374, 259, 612, 653, 572, // jours 1 à 10
-    590, 540, 283, 414, null, null, null, null, null, null, // jours 11 à 20
+    590, 540, 283, 414, 702, null, null, null, null, null, // jours 11 à 20
     null, null, null, null, null, null, null, null, null, null, null // jours 21 à 31
   ]
 };
 // ==================== FIN DE LA SAISIE ====================
 const N=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const C=['#A23F73','#C05A91','#65737E','#8A951B','#008C91','#6255B8','#D35430','#B48A18','#8C55A2','#D97720','#BD3548','#23836B'];
-const WEEKEND_COLOR='#17263b';
 const $=id=>document.getElementById(id), format=v=>v.toLocaleString('fr-CA',{maximumFractionDigits:1});
 const years=[...new Set(Object.keys(DONNEES).filter(k=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)).map(k=>Number(k.slice(0,4))))].sort((a,b)=>b-a);
 if(!years.length)years.push(new Date().getFullYear());let selectedYears=new Set([years[0]]),visible=new Set(),hover=null,pending=false;
@@ -152,9 +142,9 @@ function draw(){
   function line(points,color,dash){ctx.strokeStyle=color;ctx.lineWidth=dash.length?3:2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dash);let segment=[];function flush(){if(!segment.length)return;ctx.beginPath();ctx.moveTo(segment[0].x,segment[0].y);for(let i=0;i<segment.length-1;i++){const a=segment[Math.max(0,i-1)],b=segment[i],c=segment[i+1],d=segment[Math.min(segment.length-1,i+2)];ctx.bezierCurveTo(b.x+(c.x-a.x)/6,Math.max(T,Math.min(T+ph,b.y+(c.y-a.y)/6)),c.x-(d.x-b.x)/6,Math.max(T,Math.min(T+ph,c.y-(d.y-b.y)/6)),c.x,c.y)}ctx.stroke();segment=[]}points.forEach((v,i)=>{if(v===null)flush();else segment.push({x:x(i+1),y:y(v)})});flush();ctx.setLineDash([])}
   function weekendLine(points,color,yearIndex,month){ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';for(let i=0;i<points.length-1;i++){if(points[i]===null||points[i+1]===null)continue;const a=points[Math.max(0,i-1)]===null||i===0?{x:x(i+1),y:y(points[i])}:{x:x(i),y:y(points[i-1])},b={x:x(i+1),y:y(points[i])},c={x:x(i+2),y:y(points[i+1])},d=points[i+2]===undefined||points[i+2]===null?c:{x:x(i+3),y:y(points[i+2])};const weekend=isWeekend(yearIndex,month,i+1)&&isWeekend(yearIndex,month,i+2);ctx.strokeStyle=color;ctx.globalAlpha=weekend?1:.35;ctx.setLineDash(weekend?[]:[5,4]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.bezierCurveTo(b.x+(c.x-a.x)/6,Math.max(T,Math.min(T+ph,b.y+(c.y-a.y)/6)),c.x-(d.x-b.x)/6,Math.max(T,Math.min(T+ph,c.y-(d.y-b.y)/6)),c.x,c.y);ctx.stroke()}ctx.globalAlpha=1;ctx.setLineDash([])}
   const weekendMode=$('weekends').checked;
-  series.forEach(s=>{const yearIndex=yearOrder.indexOf(s.year),dash=YEAR_DASHES[yearIndex%YEAR_DASHES.length];if(weekendMode)weekendLine(s.points,C[s.m-1],s.year,s.m);else line(s.points,C[s.m-1],dash);s.points.forEach((v,i)=>{if(v===null||weekendMode&&!isWeekend(s.year,s.m,i+1))return;ctx.fillStyle=isWeekend(s.year,s.m,i+1)?WEEKEND_COLOR:C[s.m-1];ctx.beginPath();ctx.arc(x(i+1),y(v),2.5,0,Math.PI*2);ctx.fill()})});
+  series.forEach(s=>{const yearIndex=yearOrder.indexOf(s.year),dash=YEAR_DASHES[yearIndex%YEAR_DASHES.length];if(weekendMode)weekendLine(s.points,C[s.m-1],s.year,s.m);else line(s.points,C[s.m-1],dash);s.points.forEach((v,i)=>{if(v===null||weekendMode&&!isWeekend(s.year,s.m,i+1))return;ctx.fillStyle=C[s.m-1];ctx.beginPath();ctx.arc(x(i+1),y(v),2.5,0,Math.PI*2);ctx.fill()})});
   const showAvg=$('average').checked;const globalAvg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;if(showAvg&&globalAvg!==null){ctx.beginPath();ctx.strokeStyle='#111827';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.moveTo(x(1),y(globalAvg));ctx.lineTo(x(31),y(globalAvg));ctx.stroke();ctx.setLineDash([]);}
-  const tip=$('tip');if(hover!==null){const px=x(hover);ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+ph);ctx.stroke();ctx.setLineDash([]);tip.replaceChildren();const title=document.createElement('strong');title.textContent=`Jour ${hover}`;tip.append(title);for(const s of series){if(weekendMode&&!isWeekend(s.year,s.m,hover))continue;const v=s.points[hover-1],row=document.createElement('div'),dot=document.createElement('span'),markerColor=isWeekend(s.year,s.m,hover)?WEEKEND_COLOR:C[s.m-1];row.style.marginTop='5px';dot.style.cssText=`display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:${markerColor}`;row.append(dot,document.createTextNode(`${N[s.m-1]} ${s.year} : ${v===null?'—':format(v)}`));tip.append(row);if(v!==null){ctx.fillStyle=markerColor;ctx.beginPath();ctx.arc(px,y(v),5,0,Math.PI*2);ctx.fill()}}tip.style.display='block';tip.style.left=Math.max(4,Math.min(w-tip.offsetWidth-4,px+12))+'px';tip.style.top='8px'}else tip.style.display='none';
+  const tip=$('tip');if(hover!==null){const px=x(hover);ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+ph);ctx.stroke();ctx.setLineDash([]);tip.replaceChildren();const title=document.createElement('strong');title.textContent=`Jour ${hover}`;tip.append(title);for(const s of series){if(weekendMode&&!isWeekend(s.year,s.m,hover))continue;const v=s.points[hover-1],row=document.createElement('div'),dot=document.createElement('span');row.style.marginTop='5px';dot.style.cssText=`display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:${C[s.m-1]}`;row.append(dot,document.createTextNode(`${N[s.m-1]} ${s.year} : ${v===null?'—':format(v)}`));tip.append(row);if(v!==null){ctx.fillStyle=C[s.m-1];ctx.beginPath();ctx.arc(px,y(v),5,0,Math.PI*2);ctx.fill()}}tip.style.display='block';tip.style.left=Math.max(4,Math.min(w-tip.offsetWidth-4,px+12))+'px';tip.style.top='8px'}else tip.style.display='none';
   const total=vals.reduce((a,b)=>a+b,0);$('total-value').textContent=format(total);$('total-detail').textContent=`${vals.length} jour${vals.length===1?'':'s'}`;
   $('stats').textContent=vals.length?`Moyenne globale des journées affichées : ${format(total/vals.length)} (${vals.length} valeurs).`:'Aucune donnée pour les mois affichés.';canvas._plot={L,pw};
 }
