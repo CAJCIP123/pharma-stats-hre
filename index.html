@@ -135,7 +135,23 @@ body.st-quentin .total-card{border-left-color:#d58b5d}
 body.st-quentin .average-card{border-left-color:#c77d57}
 body.st-quentin .all-toggle:has(input:checked){background:#985b3e;border-color:#985b3e}
 @media(prefers-reduced-motion:reduce){body,body .panel,h1{transition:none}}
-</style></head><body><main><h1 id="dashboard-title">Nombre d’ordonnances vérifiées — Nord-Ouest (Edmundston)</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><details class="month-dropdown" id="month-dropdown"><summary id="months-summary" aria-disabled="true" tabindex="-1">Mois</summary><div class="month-options" id="months" role="group" aria-label="Sélection des mois"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label><label class="all-toggle"><input type="checkbox" id="weekends">Fin de semaine</label></div><div class="viz-layout"><aside class="metric-stack"><section class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span><span class="collection-start" id="collection-start">Collecte débutée le 7 novembre 2026</span></section><section class="average-card" aria-live="polite"><label class="average-heading"><input type="checkbox" id="average" checked><span>Moyenne globale</span></label><strong class="average-value" id="average-value">—</strong><span class="average-detail" id="average-detail"></span><label class="all-toggle average-weekdays"><input type="checkbox" id="exclude-weekends">Exclure les fins de semaine</label></section><nav class="location-switcher" aria-label="Emplacement"><button class="location-button" id="edmundston-button" type="button" aria-current="true">Edmundston</button><button class="location-button" id="grand-sault-button" type="button" aria-current="false">Grand Sault</button><button class="location-button" id="st-quentin-button" type="button" aria-current="false">St-Quentin</button></nav></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div></section></main><script>
+.comparison-panel{margin-top:42px;padding:24px;background:#1c2345;border:1px solid #49527c;border-top:5px solid #d38bff;color:#f4f1ff;box-shadow:0 10px 30px #1c234533}
+.comparison-panel h2{margin:0 0 7px;font-size:1.35rem}
+.comparison-panel>p{margin:0 0 18px;color:#d0ccec;line-height:1.5}
+.comparison-controls{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.comparison-controls label{font-weight:650}
+.comparison-chart{height:440px;padding:8px;border:1px solid #515a84;border-radius:9px;background:#fff}
+.comparison-chart canvas{touch-action:pan-y}
+.comparison-legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px}
+.comparison-legend span{display:inline-flex;align-items:center;gap:7px;font-size:.9rem}
+.comparison-legend i{width:13px;height:13px;border-radius:3px}
+.comparison-legend i.mean-swatch{width:18px;height:0;border-top:3px dashed #cbd5e1;border-radius:0}
+.comparison-average{margin-top:14px;padding:11px 13px;border:1px solid #515a84;border-radius:8px;background:#292f54;color:#f4f1ff}
+.comparison-average strong{color:#fff}
+@media(max-width:600px){.comparison-panel{padding:16px 10px}.comparison-chart{height:350px;padding:3px}.comparison-controls{align-items:flex-start;flex-direction:column}}
+</style></head><body><main><h1 id="dashboard-title">Nombre d’ordonnances vérifiées — Nord-Ouest (Edmundston)</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><details class="month-dropdown" id="month-dropdown"><summary id="months-summary" aria-disabled="true" tabindex="-1">Mois</summary><div class="month-options" id="months" role="group" aria-label="Sélection des mois"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label><label class="all-toggle"><input type="checkbox" id="weekends">Fin de semaine</label></div><div class="viz-layout"><aside class="metric-stack"><section class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span><span class="collection-start" id="collection-start">Collecte débutée le 7 novembre 2026</span></section><section class="average-card" aria-live="polite"><label class="average-heading"><input type="checkbox" id="average" checked><span>Moyenne globale</span></label><strong class="average-value" id="average-value">—</strong><span class="average-detail" id="average-detail"></span><label class="all-toggle average-weekdays"><input type="checkbox" id="exclude-weekends">Exclure les fins de semaine</label></section><nav class="location-switcher" aria-label="Emplacement"><button class="location-button" id="edmundston-button" type="button" aria-current="true">Edmundston</button><button class="location-button" id="grand-sault-button" type="button" aria-current="false">Grand Sault</button><button class="location-button" id="st-quentin-button" type="button" aria-current="false">St-Quentin</button></nav></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div></section>
+<section class="comparison-panel" aria-labelledby="comparison-title"><h2 id="comparison-title">Comparaison des trois zones</h2><p>Consultez les ordonnances quotidiennes des trois zones pour un seul mois à la fois. Les surfaces colorées sont délimitées par les courbes, sans superposition.</p><div class="comparison-controls"><label for="comparison-month">Mois à comparer</label><select id="comparison-month" aria-label="Choisir un seul mois à comparer"></select></div><div class="comparison-chart"><canvas id="comparison-graph" aria-label="Graphique comparatif des trois zones pour le mois sélectionné"></canvas></div><div class="comparison-legend" id="comparison-legend" aria-label="Légende des zones"></div><div class="comparison-average" id="comparison-average" aria-live="polite"></div></section>
+</main><script>
 // ==================== SAISIE QUOTIDIENNE GITHUB ====================
 // Chaque mois contient 31 nombres, dans l'ordre des jours 1 à 31.
 // null = donnée absente ; 0 = zéro ordonnance.
@@ -163,7 +179,7 @@ const DONNEES_GRAND_SAULT = {
   ]
 };
 const DONNEES_ST_QUENTIN = {
-    "2026-12": [
+  "2027-01": [
     null, null, null, null, null, null, null, null, null, null, // jours 1 à 10
     null, null, null, null, null, null, null, null, null, null, // jours 11 à 20
     null, null, null, null, null, null, null, null, null, null, null // jours 21 à 31
@@ -172,9 +188,11 @@ const DONNEES_ST_QUENTIN = {
 let activeLocation = 'edmundston';
 const LOCATION_DATA = {edmundston:DONNEES,'grand-sault':DONNEES_GRAND_SAULT,'st-quentin':DONNEES_ST_QUENTIN};
 const LOCATION_LABELS = {edmundston:'Nord-Ouest (Edmundston)','grand-sault':'Grand Sault','st-quentin':'St-Quentin'};
+const LOCATION_STARTS = {edmundston:'Collecte débutée le 7 novembre 2026','grand-sault':'Collecte débutée le 1er décembre 2026','st-quentin':'Collecte débutera le 1er janvier 2027'};
 const currentData = () => LOCATION_DATA[activeLocation];
 const N=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const C=['#A23F73','#C05A91','#65737E','#8A951B','#008C91','#6255B8','#D35430','#B48A18','#8C55A2','#D97720','#BD3548','#23836B'];
+const COMPARISON_COLORS={edmundston:'#6255B8','grand-sault':'#008C91','st-quentin':'#D97720'};
 const $=id=>document.getElementById(id), format=v=>v.toLocaleString('fr-CA',{maximumFractionDigits:1});
 function dataYears(){const result=[...new Set(Object.keys(currentData()).filter(k=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)).map(k=>Number(k.slice(0,4))))].sort((a,b)=>b-a);return result.length?result:[new Date().getFullYear()]}
 let years=dataYears(),selectedYears=new Set([years[0]]),visible=new Set(),hover=null,pending=false,zoom=1,panX=0,panY=0,drag=null;
@@ -197,7 +215,7 @@ function isWeekend(y,m,d){const weekday=new Date(y,m-1,d).getDay();return weekda
 function renderYears(){$('years-summary').textContent=`Années (${selectedYears.size})`;const host=$('years');host.replaceChildren();[...years].sort((a,b)=>a-b).forEach(y=>{const label=document.createElement('label'),cb=document.createElement('input');label.className='year-option';cb.type='checkbox';cb.checked=selectedYears.has(y);cb.addEventListener('change',()=>{cb.checked?selectedYears.add(y):selectedYears.delete(y);$('years-summary').textContent=`Années (${selectedYears.size})`;months();paint()});label.append(cb,document.createTextNode(String(y)));host.append(label)})}
 function months(){const hasYear=selectedYears.size>0,dropdown=$('month-dropdown'),summary=$('months-summary');summary.textContent=`Mois (${visible.size})`;summary.setAttribute('aria-disabled',String(!hasYear));summary.tabIndex=hasYear?0:-1;if(!hasYear)dropdown.open=false;$('all').disabled=!hasYear;$('all').checked=visible.size===12;const host=$('months');host.replaceChildren();for(let m=1;m<=12;m++){const label=document.createElement('label'),cb=document.createElement('input'),sw=document.createElement('span');label.className='month-option';cb.type='checkbox';cb.checked=visible.has(m);cb.disabled=!hasYear;cb.addEventListener('change',()=>{if(!selectedYears.size){cb.checked=false;return}cb.checked?visible.add(m):visible.delete(m);summary.textContent=`Mois (${visible.size})`;$('all').checked=visible.size===12;paint()});sw.className='month-swatch';sw.style.background=C[m-1];label.append(cb,sw,document.createTextNode(N[m-1]));host.append(label)}}
 function refresh(resetMonths=false){if(resetMonths){years=dataYears();selectedYears=new Set([years[0]]);visible=new Set();for(let m=1;m<=12;m++)if([...selectedYears].some(y=>Array.isArray(currentData()[`${y}-${String(m).padStart(2,'0')}`])&&currentData()[`${y}-${String(m).padStart(2,'0')}`].some(v=>Number.isSafeInteger(v)&&v>=0)))visible.add(m)}renderYears();months();paint()}
-function switchLocation(location){if(location===activeLocation)return;activeLocation=location;document.body.classList.toggle('grand-sault',location==='grand-sault');document.body.classList.toggle('st-quentin',location==='st-quentin');$('dashboard-title').textContent=`Nombre d’ordonnances vérifiées — ${LOCATION_LABELS[location]}`;document.title=`Ordonnances vérifiées — ${LOCATION_LABELS[location]}`;Object.keys(LOCATION_LABELS).forEach(key=>$(`${key}-button`).setAttribute('aria-current',String(location===key)));$('collection-start').textContent=location==='edmundston'?'Collecte débutée le 7 novembre 2026':'Collecte en attente';zoom=1;panX=0;panY=0;drag=null;hover=null;refresh(true)}
+function switchLocation(location){if(location===activeLocation)return;activeLocation=location;document.body.classList.toggle('grand-sault',location==='grand-sault');document.body.classList.toggle('st-quentin',location==='st-quentin');$('dashboard-title').textContent=`Nombre d’ordonnances vérifiées — ${LOCATION_LABELS[location]}`;document.title=`Ordonnances vérifiées — ${LOCATION_LABELS[location]}`;Object.keys(LOCATION_LABELS).forEach(key=>$(`${key}-button`).setAttribute('aria-current',String(location===key)));$('collection-start').textContent=LOCATION_STARTS[location];zoom=1;panX=0;panY=0;drag=null;hover=null;refresh(true)}
 function paint(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}
 function draw(){
   const canvas=$('graph'),rect=canvas.getBoundingClientRect(),w=Math.max(280,rect.width),h=Math.max(220,rect.height),scale=Math.min(Math.max(devicePixelRatio||1,2),3);
@@ -229,10 +247,65 @@ function draw(){
   const total=vals.reduce((a,b)=>a+b,0),average=globalAvg;$('total-value').textContent=format(total);$('total-detail').textContent=`${vals.length} jour${vals.length===1?'':'s'}`;$('average-value').textContent=average===null?'—':format(average);$('average-detail').textContent=average===null?'Aucune donnée pour les jours sélectionnés.':`Moyenne quotidienne${excludeWeekends?' sans fin de semaine':''} (${averageVals.length} valeurs)`;
   canvas._plot={L,pw,T,ph,top,yMin,yMax,zoom,panX,panY,tickStep};
 }
+let comparisonPending=false;
+function comparisonPaint(){if(comparisonPending)return;comparisonPending=true;requestAnimationFrame(()=>{comparisonPending=false;drawComparison()})}
+function comparisonMonths(){return [...new Set(Object.values(LOCATION_DATA).flatMap(data=>Object.entries(data).filter(([,values])=>values.some(v=>Number.isSafeInteger(v)&&v>=0)).map(([key])=>key)))].sort()}
+function initComparison(){
+  const select=$('comparison-month'),available=comparisonMonths();
+  available.forEach(key=>{const [year,month]=key.split('-').map(Number),option=document.createElement('option');option.value=key;option.textContent=`${N[month-1]} ${year}`;select.append(option)});
+  if(available.length)select.value=available[available.length-1];
+  select.addEventListener('change',comparisonPaint);
+  const legend=$('comparison-legend');
+  Object.keys(LOCATION_LABELS).forEach(location=>{const item=document.createElement('span'),swatch=document.createElement('i');swatch.style.background=COMPARISON_COLORS[location];item.append(swatch,document.createTextNode(LOCATION_LABELS[location]));legend.append(item)});
+  const meanItem=document.createElement('span'),meanSwatch=document.createElement('i');meanSwatch.className='mean-swatch';meanItem.append(meanSwatch,document.createTextNode('Moyenne quotidienne'));legend.append(meanItem);
+}
+function drawComparison(){
+  const canvas=$('comparison-graph'),rect=canvas.getBoundingClientRect(),w=Math.max(280,rect.width),h=Math.max(220,rect.height),scale=Math.min(Math.max(devicePixelRatio||1,2),3),key=$('comparison-month').value;
+  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.clearRect(0,0,w,h);
+  const [year,month]=key?key.split('-').map(Number):[0,0],monthDays=key?days(month,year):31,L=58,R=18,T=18,B=48,pw=w-L-R,ph=h-T-B,x=day=>L+(day-1)*pw/Math.max(1,monthDays-1);
+  const series=Object.keys(LOCATION_LABELS).map(location=>({location,name:LOCATION_LABELS[location],color:COMPARISON_COLORS[location],points:Array.from({length:monthDays},(_,i)=>{const v=LOCATION_DATA[location][key]?.[i];return Number.isSafeInteger(v)&&v>=0?v:null})}));
+  const values=series.flatMap(s=>s.points.filter(v=>v!==null)),max=Math.max(100,...values),top=Math.ceil(max*1.1/100)*100,y=v=>T+ph-(v/top)*ph;
+  ctx.font=`600 ${w<520?10:12}px system-ui`;ctx.textBaseline='middle';ctx.fillStyle='#334155';ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;
+  const tickStep=Math.max(1,Math.ceil(top/4/100)*100);
+  for(let v=0;v<=top;v+=tickStep){const py=y(v);ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(w-R,py);ctx.stroke();ctx.textAlign='right';ctx.fillText(v.toLocaleString('fr-CA'),L-7,py)}
+  const dayStep=Math.max(1,Math.ceil(monthDays/10));ctx.textAlign='center';
+  for(let day=1;day<=monthDays;day+=dayStep)ctx.fillText(String(day),x(day),h-24);
+  ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();
+  if(values.length){
+    const fillBand=(x0,x1,low0,low1,high0,high1,color)=>{ctx.beginPath();ctx.moveTo(x0,y(high0));ctx.lineTo(x1,y(high1));ctx.lineTo(x1,y(low1));ctx.lineTo(x0,y(low0));ctx.closePath();ctx.fillStyle=color;ctx.fill()};
+    for(let day=0;day<monthDays-1;day++){
+      const active=series.filter(s=>s.points[day]!==null&&s.points[day+1]!==null);
+      if(!active.length)continue;
+      const cuts=[0,1];
+      for(let a=0;a<active.length;a++)for(let b=a+1;b<active.length;b++){
+        const start=active[a].points[day]-active[b].points[day],end=active[a].points[day+1]-active[b].points[day+1];
+        if(start*end<0)cuts.push(start/(start-end));
+      }
+      cuts.sort((a,b)=>a-b);
+      for(let i=0;i<cuts.length-1;i++){
+        const t0=cuts[i],t1=cuts[i+1],mid=(t0+t1)/2,at=(s,t)=>s.points[day]+(s.points[day+1]-s.points[day])*t;
+        const ordered=[...active].sort((a,b)=>at(a,mid)-at(b,mid)),x0=x(day+1)+(x(day+2)-x(day+1))*t0,x1=x(day+1)+(x(day+2)-x(day+1))*t1;
+        for(let band=0;band<ordered.length;band++){
+          const upper=ordered[band],low=band===0?null:ordered[band-1],low0=low?at(low,t0):0,low1=low?at(low,t1):0;
+          const color=upper.color,red=parseInt(color.slice(1,3),16),green=parseInt(color.slice(3,5),16),blue=parseInt(color.slice(5,7),16);
+          fillBand(x0,x1,low0,low1,at(upper,t0),at(upper,t1),`rgba(${red},${green},${blue},.22)`);
+        }
+      }
+    }
+    series.forEach(s=>{ctx.beginPath();ctx.strokeStyle=s.color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';let open=false;s.points.forEach((v,i)=>{if(v===null){open=false;return}if(!open){ctx.moveTo(x(i+1),y(v));open=true}else ctx.lineTo(x(i+1),y(v))});ctx.stroke();s.points.forEach((v,i)=>{if(v===null)return;ctx.beginPath();ctx.fillStyle=s.color;ctx.arc(x(i+1),y(v),2.5,0,Math.PI*2);ctx.fill()})});
+    const average=values.reduce((sum,v)=>sum+v,0)/values.length;ctx.beginPath();ctx.strokeStyle='#172033';ctx.lineWidth=2.5;ctx.setLineDash([7,5]);ctx.moveTo(L,y(average));ctx.lineTo(w-R,y(average));ctx.stroke();ctx.setLineDash([]);
+    $('comparison-average').innerHTML=`Moyenne quotidienne des trois zones : <strong>${format(average)} ordonnances</strong> (${values.length} observations)`;
+  }else{
+    $('comparison-average').textContent=key?'Aucune donnée pour ce mois.':'Aucun mois avec données disponibles.';
+    ctx.fillStyle='#536078';ctx.textAlign='center';ctx.fillText('Aucune donnée disponible',L+pw/2,T+ph/2);
+  }
+  ctx.restore();
+}
 $('graph').addEventListener('pointerdown',e=>{const canvas=e.currentTarget,p=canvas._plot;if(!p||p.zoom<=1||e.button!==0)return;drag={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,panX,panY};canvas.setPointerCapture(e.pointerId);canvas.classList.add('is-dragging');hover=null});
 $('graph').addEventListener('pointermove',e=>{const canvas=e.currentTarget,p=canvas._plot;if(!p)return;if(drag&&drag.pointerId===e.pointerId){panX=drag.panX+(e.clientX-drag.startX)/(p.pw/30*p.zoom);panY=drag.panY+(e.clientY-drag.startY)/(p.ph*p.zoom);constrainPan(p.top);paint();return}const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,day=mx>=p.L&&mx<=p.L+p.pw?Math.max(1,Math.min(31,Math.round(16-p.panX+(mx-p.L-p.pw/2)/(p.pw/30*p.zoom)))):null;if(day!==hover){hover=day;paint()}});
 function endDrag(e){if(!drag||drag.pointerId!==e.pointerId)return;drag=null;$('graph').classList.remove('is-dragging')}
 $('graph').addEventListener('pointerup',endDrag);$('graph').addEventListener('pointercancel',endDrag);$('graph').addEventListener('pointerleave',()=>{if(!drag){hover=null;paint()}});
 $('graph').addEventListener('wheel',e=>{const canvas=e.currentTarget,r=canvas.getBoundingClientRect(),p=canvas._plot;if(!p)return;const mx=e.clientX-r.left,my=e.clientY-r.top;if(mx<p.L||mx>p.L+p.pw||my<p.T||my>p.T+p.ph)return;e.preventDefault();changeZoom(zoom*(e.deltaY<0?1.25:1/1.25),e.clientX,e.clientY)},{passive:false});
-Object.keys(LOCATION_LABELS).forEach(location=>$(`${location}-button`).addEventListener('click',()=>switchLocation(location)));$('months-summary').addEventListener('click',e=>{if(!selectedYears.size)e.preventDefault()});$('all').addEventListener('change',e=>{if(!selectedYears.size){e.target.checked=false;return}visible=e.target.checked?new Set(Array.from({length:12},(_,i)=>i+1)):new Set();months();paint()});$('weekends').addEventListener('change',paint);$('average').addEventListener('change',paint);$('exclude-weekends').addEventListener('change',paint);new ResizeObserver(paint).observe($('graph').parentElement);refresh(true);
+Object.keys(LOCATION_LABELS).forEach(location=>$(`${location}-button`).addEventListener('click',()=>switchLocation(location)));$('months-summary').addEventListener('click',e=>{if(!selectedYears.size)e.preventDefault()});$('all').addEventListener('change',e=>{if(!selectedYears.size){e.target.checked=false;return}visible=e.target.checked?new Set(Array.from({length:12},(_,i)=>i+1)):new Set();months();paint()});$('weekends').addEventListener('change',paint);$('average').addEventListener('change',paint);$('exclude-weekends').addEventListener('change',paint);new ResizeObserver(()=>{paint();comparisonPaint()}).observe($('graph').parentElement);new ResizeObserver(comparisonPaint).observe($('comparison-graph').parentElement);initComparison();refresh(true);comparisonPaint();
 </script></body></html>
