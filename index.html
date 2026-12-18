@@ -146,11 +146,13 @@ body.st-quentin .all-toggle:has(input:checked){background:#985b3e;border-color:#
 .comparison-legend span{display:inline-flex;align-items:center;gap:7px;font-size:.9rem}
 .comparison-legend i{width:13px;height:13px;border-radius:3px}
 .comparison-legend i.mean-swatch{width:18px;height:0;border-top:3px dashed #cbd5e1;border-radius:0}
-.comparison-average{margin-top:14px;padding:11px 13px;border:1px solid #515a84;border-radius:8px;background:#292f54;color:#f4f1ff}
-.comparison-average strong{color:#fff}
+.comparison-average{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.zone-average{padding:11px 13px;border:1px solid #515a84;border-left:4px solid var(--zone-color);border-radius:8px;background:#292f54;color:#f4f1ff}
+.zone-average strong{display:block;margin-top:5px;color:#fff}
+.zone-average small{display:block;margin-top:4px;color:#d0ccec}
 @media(max-width:600px){.comparison-panel{padding:16px 10px}.comparison-chart{height:350px;padding:3px}.comparison-controls{align-items:flex-start;flex-direction:column}}
 </style></head><body><main><h1 id="dashboard-title">Nombre d’ordonnances vérifiées — Nord-Ouest (Edmundston)</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><details class="month-dropdown" id="month-dropdown"><summary id="months-summary" aria-disabled="true" tabindex="-1">Mois</summary><div class="month-options" id="months" role="group" aria-label="Sélection des mois"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label><label class="all-toggle"><input type="checkbox" id="weekends">Fin de semaine</label></div><div class="viz-layout"><aside class="metric-stack"><section class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span><span class="collection-start" id="collection-start">Collecte débutée le 7 novembre 2026</span></section><section class="average-card" aria-live="polite"><label class="average-heading"><input type="checkbox" id="average" checked><span>Moyenne globale</span></label><strong class="average-value" id="average-value">—</strong><span class="average-detail" id="average-detail"></span><label class="all-toggle average-weekdays"><input type="checkbox" id="exclude-weekends">Exclure les fins de semaine</label></section><nav class="location-switcher" aria-label="Emplacement"><button class="location-button" id="edmundston-button" type="button" aria-current="true">Edmundston</button><button class="location-button" id="grand-sault-button" type="button" aria-current="false">Grand Sault</button><button class="location-button" id="st-quentin-button" type="button" aria-current="false">St-Quentin</button></nav></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div></section>
-<section class="comparison-panel" aria-labelledby="comparison-title"><h2 id="comparison-title">Comparaison des trois zones</h2><p>Consultez les ordonnances quotidiennes des trois zones pour un seul mois à la fois. Les surfaces colorées sont délimitées par les courbes, sans superposition.</p><div class="comparison-controls"><label for="comparison-month">Mois à comparer</label><select id="comparison-month" aria-label="Choisir un seul mois à comparer"></select></div><div class="comparison-chart"><canvas id="comparison-graph" aria-label="Graphique comparatif des trois zones pour le mois sélectionné"></canvas></div><div class="comparison-legend" id="comparison-legend" aria-label="Légende des zones"></div><div class="comparison-average" id="comparison-average" aria-live="polite"></div></section>
+<section class="comparison-panel" aria-labelledby="comparison-title"><h2 id="comparison-title">Comparaison des trois zones</h2><p>Consultez les ordonnances quotidiennes des trois zones pour un seul mois à la fois. Les surfaces colorées sont délimitées par les courbes, sans superposition; chaque zone a sa propre moyenne quotidienne.</p><div class="comparison-controls"><label for="comparison-month">Mois à comparer</label><select id="comparison-month" aria-label="Choisir un seul mois à comparer"></select></div><div class="comparison-chart"><canvas id="comparison-graph" aria-label="Graphique comparatif des trois zones pour le mois sélectionné"></canvas></div><div class="comparison-legend" id="comparison-legend" aria-label="Légende des zones"></div><div class="comparison-average" id="comparison-average" aria-live="polite"></div></section>
 </main><script>
 // ==================== SAISIE QUOTIDIENNE GITHUB ====================
 // Chaque mois contient 31 nombres, dans l'ordre des jours 1 à 31.
@@ -257,7 +259,7 @@ function initComparison(){
   select.addEventListener('change',comparisonPaint);
   const legend=$('comparison-legend');
   Object.keys(LOCATION_LABELS).forEach(location=>{const item=document.createElement('span'),swatch=document.createElement('i');swatch.style.background=COMPARISON_COLORS[location];item.append(swatch,document.createTextNode(LOCATION_LABELS[location]));legend.append(item)});
-  const meanItem=document.createElement('span'),meanSwatch=document.createElement('i');meanSwatch.className='mean-swatch';meanItem.append(meanSwatch,document.createTextNode('Moyenne quotidienne'));legend.append(meanItem);
+  const meanItem=document.createElement('span'),meanSwatch=document.createElement('i');meanSwatch.className='mean-swatch';meanItem.append(meanSwatch,document.createTextNode('Moyennes quotidiennes des zones (pointillées)'));legend.append(meanItem);
 }
 function drawComparison(){
   const canvas=$('comparison-graph'),rect=canvas.getBoundingClientRect(),w=Math.max(280,rect.width),h=Math.max(220,rect.height),scale=Math.min(Math.max(devicePixelRatio||1,2),3),key=$('comparison-month').value;
@@ -265,6 +267,7 @@ function drawComparison(){
   const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.clearRect(0,0,w,h);
   const [year,month]=key?key.split('-').map(Number):[0,0],monthDays=key?days(month,year):31,L=58,R=18,T=18,B=48,pw=w-L-R,ph=h-T-B,x=day=>L+(day-1)*pw/Math.max(1,monthDays-1);
   const series=Object.keys(LOCATION_LABELS).map(location=>({location,name:LOCATION_LABELS[location],color:COMPARISON_COLORS[location],points:Array.from({length:monthDays},(_,i)=>{const v=LOCATION_DATA[location][key]?.[i];return Number.isSafeInteger(v)&&v>=0?v:null})}));
+  const means=series.map(s=>{const observations=s.points.filter(v=>v!==null);return {...s,observations:observations.length,average:observations.length?observations.reduce((sum,v)=>sum+v,0)/observations.length:null}});
   const values=series.flatMap(s=>s.points.filter(v=>v!==null)),max=Math.max(100,...values),top=Math.ceil(max*1.1/100)*100,y=v=>T+ph-(v/top)*ph;
   ctx.font=`600 ${w<520?10:12}px system-ui`;ctx.textBaseline='middle';ctx.fillStyle='#334155';ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;
   const tickStep=Math.max(1,Math.ceil(top/4/100)*100);
@@ -294,13 +297,13 @@ function drawComparison(){
       }
     }
     series.forEach(s=>{ctx.beginPath();ctx.strokeStyle=s.color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';let open=false;s.points.forEach((v,i)=>{if(v===null){open=false;return}if(!open){ctx.moveTo(x(i+1),y(v));open=true}else ctx.lineTo(x(i+1),y(v))});ctx.stroke();s.points.forEach((v,i)=>{if(v===null)return;ctx.beginPath();ctx.fillStyle=s.color;ctx.arc(x(i+1),y(v),2.5,0,Math.PI*2);ctx.fill()})});
-    const average=values.reduce((sum,v)=>sum+v,0)/values.length;ctx.beginPath();ctx.strokeStyle='#172033';ctx.lineWidth=2.5;ctx.setLineDash([7,5]);ctx.moveTo(L,y(average));ctx.lineTo(w-R,y(average));ctx.stroke();ctx.setLineDash([]);
-    $('comparison-average').innerHTML=`Moyenne quotidienne des trois zones : <strong>${format(average)} ordonnances</strong> (${values.length} observations)`;
+    means.forEach(s=>{if(s.average===null)return;ctx.beginPath();ctx.strokeStyle=s.color;ctx.lineWidth=2.5;ctx.setLineDash([7,5]);ctx.moveTo(L,y(s.average));ctx.lineTo(w-R,y(s.average));ctx.stroke();ctx.setLineDash([])});
   }else{
-    $('comparison-average').textContent=key?'Aucune donnée pour ce mois.':'Aucun mois avec données disponibles.';
     ctx.fillStyle='#536078';ctx.textAlign='center';ctx.fillText('Aucune donnée disponible',L+pw/2,T+ph/2);
   }
   ctx.restore();
+  const averageHost=$('comparison-average');averageHost.replaceChildren();
+  means.forEach(s=>{const card=document.createElement('div'),name=document.createElement('span'),value=document.createElement('strong'),detail=document.createElement('small');card.className='zone-average';card.style.setProperty('--zone-color',s.color);name.textContent=s.name;value.textContent=s.average===null?'Aucune donnée':`${format(s.average)} ordonnances`;detail.textContent=s.average===null?'Aucune observation pour ce mois.':`Moyenne quotidienne (${s.observations} observations)`;card.append(name,value,detail);averageHost.append(card)});
 }
 $('graph').addEventListener('pointerdown',e=>{const canvas=e.currentTarget,p=canvas._plot;if(!p||p.zoom<=1||e.button!==0)return;drag={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,panX,panY};canvas.setPointerCapture(e.pointerId);canvas.classList.add('is-dragging');hover=null});
 $('graph').addEventListener('pointermove',e=>{const canvas=e.currentTarget,p=canvas._plot;if(!p)return;if(drag&&drag.pointerId===e.pointerId){panX=drag.panX+(e.clientX-drag.startX)/(p.pw/30*p.zoom);panY=drag.panY+(e.clientY-drag.startY)/(p.ph*p.zoom);constrainPan(p.top);paint();return}const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,day=mx>=p.L&&mx<=p.L+p.pw?Math.max(1,Math.min(31,Math.round(16-p.panX+(mx-p.L-p.pw/2)/(p.pw/30*p.zoom)))):null;if(day!==hover){hover=day;paint()}});
