@@ -155,8 +155,20 @@ const DONNEES = {
 };
 // ==================== FIN DE LA SAISIE ====================
 // Add monthly values for each location using YYYY-MM keys and 31-day arrays.
-const DONNEES_GRAND_SAULT = {};
-const DONNEES_ST_QUENTIN = {};
+const DONNEES_GRAND_SAULT = {
+  "2026-12": [
+    137, 102, 33, 47, 69, 34, 84, 77, 46, 84, // jours 1 à 10
+    123, 80, 87, 81, 138, 166, 112, null, null, null, // jours 11 à 20
+    null, null, null, null, null, null, null, null, null, null, null // jours 21 à 31
+  ]
+};
+const DONNEES_ST_QUENTIN = {
+    "2026-12": [
+    null, null, null, null, null, null, null, null, null, null, // jours 1 à 10
+    null, null, null, null, null, null, null, null, null, null, // jours 11 à 20
+    null, null, null, null, null, null, null, null, null, null, null // jours 21 à 31
+  ]
+};
 let activeLocation = 'edmundston';
 const LOCATION_DATA = {edmundston:DONNEES,'grand-sault':DONNEES_GRAND_SAULT,'st-quentin':DONNEES_ST_QUENTIN};
 const LOCATION_LABELS = {edmundston:'Nord-Ouest (Edmundston)','grand-sault':'Grand Sault','st-quentin':'St-Quentin'};
