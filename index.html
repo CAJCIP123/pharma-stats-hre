@@ -151,6 +151,32 @@ body.st-quentin .all-toggle:has(input:checked){background:#985b3e;border-color:#
 .zone-average strong{display:block;margin-top:5px;color:#fff}
 .zone-average small{display:block;margin-top:4px;color:#d0ccec}
 @media(max-width:600px){.comparison-panel{padding:16px 10px}.comparison-chart{height:350px;padding:3px}.comparison-controls{align-items:flex-start;flex-direction:column}}
+/* Comparison section follows the selected region's theme */
+.comparison-panel{
+  --accent:#29368f; --line:#a6b72b; --tint:#f1f2f8; --edge:#d9deea; /* Edmundston */
+  background:#fff;color:#263248;
+  border:1px solid var(--edge);border-top:4px solid var(--line);border-radius:12px;
+  box-shadow:0 5px 20px #2337450d;
+  transition:border-color .45s ease;
+}
+body.grand-sault .comparison-panel{--accent:#236e70;--line:#56a69c;--tint:#edf5f4;--edge:#d3e4e2}
+body.st-quentin .comparison-panel{--accent:#985b3e;--line:#d58b5d;--tint:#faf1eb;--edge:#ecdcd1}
+
+.comparison-panel h2{color:var(--accent);transition:color .45s ease}
+.comparison-panel>p{color:#4f5c73}
+.comparison-controls label{color:var(--accent)}
+.comparison-controls select{color:var(--accent);background:#fff;border-color:var(--edge)}
+.comparison-controls select:hover{background:var(--tint)}
+.comparison-chart{border-color:var(--edge)}
+.comparison-legend{color:#39465f}
+.comparison-legend i.mean-swatch{border-top-color:#64748b}
+.zone-average{background:var(--tint);color:#263248;border-color:var(--edge);border-left-color:var(--zone-color)}
+.zone-average strong{color:var(--accent)}
+.zone-average small{color:#536078}
+
+@media(prefers-reduced-motion:reduce){
+  .comparison-panel,.comparison-panel h2{transition:none}
+}
 </style></head><body><main><h1 id="dashboard-title">Nombre d’ordonnances vérifiées — Nord-Ouest (Edmundston)</h1><p class="muted">Suivi quotidien et comparaison mensuelle</p><section class="panel"><div class="row"><details class="year-dropdown"><summary id="years-summary">Années</summary><div class="year-options" id="years" role="group" aria-label="Sélection des années"></div></details><details class="month-dropdown" id="month-dropdown"><summary id="months-summary" aria-disabled="true" tabindex="-1">Mois</summary><div class="month-options" id="months" role="group" aria-label="Sélection des mois"></div></details><label class="all-toggle"><input type="checkbox" id="all">Tout afficher</label><label class="all-toggle"><input type="checkbox" id="weekends">Fin de semaine</label></div><div class="viz-layout"><aside class="metric-stack"><section class="total-card" aria-live="polite"><h2>Total des ordonnances</h2><strong class="total-value" id="total-value">0</strong><span class="total-detail" id="total-detail"></span><span class="collection-start" id="collection-start">Collecte débutée le 7 novembre 2026</span></section><section class="average-card" aria-live="polite"><label class="average-heading"><input type="checkbox" id="average" checked><span>Moyenne globale</span></label><strong class="average-value" id="average-value">—</strong><span class="average-detail" id="average-detail"></span><label class="all-toggle average-weekdays"><input type="checkbox" id="exclude-weekends">Exclure les fins de semaine</label></section><nav class="location-switcher" aria-label="Emplacement"><button class="location-button" id="edmundston-button" type="button" aria-current="true">Edmundston</button><button class="location-button" id="grand-sault-button" type="button" aria-current="false">Grand Sault</button><button class="location-button" id="st-quentin-button" type="button" aria-current="false">St-Quentin</button></nav></aside><div class="chart"><canvas id="graph" aria-label="Graphique quotidien des ordonnances vérifiées"></canvas><div class="tip" id="tip"></div></div></div></section>
 <section class="comparison-panel" aria-labelledby="comparison-title"><h2 id="comparison-title">Comparaison des trois zones</h2><p>Consultez les ordonnances quotidiennes des trois zones pour un seul mois à la fois. Les surfaces colorées sont délimitées par les courbes, sans superposition; chaque zone a sa propre moyenne quotidienne.</p><div class="comparison-controls"><label for="comparison-month">Mois à comparer</label><select id="comparison-month" aria-label="Choisir un seul mois à comparer"></select></div><div class="comparison-chart"><canvas id="comparison-graph" aria-label="Graphique comparatif des trois zones pour le mois sélectionné"></canvas></div><div class="comparison-legend" id="comparison-legend" aria-label="Légende des zones"></div><div class="comparison-average" id="comparison-average" aria-live="polite"></div></section>
 </main><script>
